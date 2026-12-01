@@ -33,6 +33,7 @@ from antares.craft.model.simulation import (
     JobStatus,
     SimulationParameters,
     Solver,
+    XpansionSimulationMode,
     XpansionSimulationParameters,
     XpansionSimulationParametersAPI,
 )
@@ -79,6 +80,14 @@ def convert_xpansion_parameters_to_api_query(
         body["output_suffix"] = parameters.output_suffix
     if parameters.nb_cpu:
         body["nb_cpu"] = parameters.nb_cpu
+
+    body["xpansion"] = {"enabled": True}
+    if parameters.simulation_mode:
+        if parameters.simulation_mode == XpansionSimulationMode.ADEQUACY_CRITERION:
+            body["xpansion"]["adequacy_criterion"] = True
+        else:
+            body["xpansion"]["sensitivity_mode"] = True
+            body["xpansion"]["output_id"] = parameters.sensitivity_output_id
 
     return url, body
 

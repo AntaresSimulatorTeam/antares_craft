@@ -67,7 +67,6 @@ class AntaresSimulationParametersAPI(SimulationParametersAPI):
 class XpansionSimulationMode(Enum):
     ADEQUACY_CRITERION = "adequacy_criterion"
     SENSITIVITY_ANALYSIS = "sensitivity_analysis"
-    TRAJECTORY = "trajectory"
 
 
 @dataclass
@@ -80,13 +79,13 @@ class XpansionSimulationParametersAPI(SimulationParametersAPI):
     """
 
     simulation_mode: XpansionSimulationMode | None = None
-    output_id: str | None = None
+    sensitivity_output_id: str | None = None
 
     def __post_init__(self) -> None:
-        if self.output_id and self.simulation_mode != XpansionSimulationMode.SENSITIVITY_ANALYSIS:
-            raise ValueError("Cannot give an output_id without a sensitivity analysis")
-        if self.simulation_mode == XpansionSimulationMode.SENSITIVITY_ANALYSIS and not self.output_id:
-            raise ValueError("User must give an 'output_id' when running a sensitivity analysis")
+        if self.sensitivity_output_id and self.simulation_mode != XpansionSimulationMode.SENSITIVITY_ANALYSIS:
+            raise ValueError("Cannot give an 'sensitivity_output_id' without a sensitivity analysis")
+        if self.simulation_mode == XpansionSimulationMode.SENSITIVITY_ANALYSIS and not self.sensitivity_output_id:
+            raise ValueError("User must give an 'sensitivity_output_id' when running a sensitivity analysis")
 
 
 @dataclass

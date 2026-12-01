@@ -84,6 +84,7 @@ from antares.craft.model.simulation import (
     AntaresSimulationParametersAPI,
     AntaresSimulationParametersLocal,
     Solver,
+    XpansionSimulationMode,
     XpansionSimulationParametersAPI,
 )
 from antares.craft.model.st_storage import (
@@ -183,6 +184,7 @@ __all__ = [
     "XpansionLinkProfile",
     "AdditionalConstraintVariable",
     "AdditionalConstraintOperator",
+    "XpansionSimulationMode",
     # Model classes
     "AdequacyPatchParametersUpdate",
     "AdvancedParametersUpdate",
