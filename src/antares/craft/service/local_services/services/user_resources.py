@@ -15,7 +15,7 @@ from pathlib import Path
 from typing_extensions import override
 
 from antares.craft.config.local_configuration import LocalConfiguration
-from antares.craft.exceptions.exceptions import UserResourcesCreationError
+from antares.craft.exceptions.exceptions import UserResourcesCreationError, UserResourcesRetrievalError
 from antares.craft.service.base_services import BaseUserResourcesService
 
 
@@ -50,4 +50,8 @@ class UserResourcesLocalService(BaseUserResourcesService):
     @override
     def get_resource(self, relative_path: Path) -> bytes:
         resource_path = self._check_user_resource_path(relative_path)
+        if not resource_path.exists():
+            raise UserResourcesRetrievalError(f"Path '{relative_path}' does not exist")
+        if resource_path.is_dir():
+            raise UserResourcesRetrievalError(f"Path '{relative_path}' is a directory")
         return resource_path.read_bytes()
