@@ -30,8 +30,7 @@ class UserResourcesLocalService(BaseUserResourcesService):
     def study_id(self) -> str:
         return self._study_name
 
-    @override
-    def add_resource(self, relative_path: Path, content: bytes) -> None:
+    def _check_user_resource_path(self, relative_path: Path) -> Path:
         resource_path = (self._user_path / relative_path).resolve()
         # Ensures the path isn't transversal
         if not resource_path.is_relative_to(self._user_path):
@@ -39,6 +38,16 @@ class UserResourcesLocalService(BaseUserResourcesService):
         # Ensures the path isn't in the `expansion` folder
         if resource_path.is_relative_to(self._user_path / "expansion"):
             raise UserResourcesCreationError(f"Path {relative_path} is located inside the expansion directory")
+        return resource_path
+
+    @override
+    def add_resource(self, relative_path: Path, content: bytes) -> None:
+        resource_path = self._check_user_resource_path(relative_path)
         # Write the resource content
         resource_path.parent.mkdir(parents=True, exist_ok=True)
         resource_path.write_bytes(content)
+
+    @override
+    def get_resource(self, relative_path: Path) -> bytes:
+        resource_path = self._check_user_resource_path(relative_path)
+        return resource_path.read_bytes()

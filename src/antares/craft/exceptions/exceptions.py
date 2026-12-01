@@ -720,3 +720,8 @@ class OutputDataRetrievalError(Exception):
 class UserResourcesCreationError(Exception):
     def __init__(self, message: str) -> None:
         super().__init__(message)
+
+
+class UserResourcesRetrievalError(Exception):
+    def __init__(self, message: str) -> None:
+        super().__init__(message)

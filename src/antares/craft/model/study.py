@@ -704,6 +704,16 @@ class Study:
             relative_path = Path(relative_path)
         self._user_resources_service.add_resource(relative_path, content)
 
+    def get_user_resource(self, relative_path: Path | str) -> bytes:
+        """
+        Get a resource inside the `user` folder of the study.
+        Args:
+            relative_path: the path of the resource, relative to the `user` folder.
+        """
+        if isinstance(relative_path, str):
+            relative_path = Path(relative_path)
+        return self._user_resources_service.get_resource(relative_path)
+
 
 # Design note:
 # all following methods are entry points for study creation.
