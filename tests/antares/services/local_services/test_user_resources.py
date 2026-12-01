@@ -27,10 +27,13 @@ def test_nominal_cases(local_study: Study) -> None:
     user_path = Path(local_study.path) / "user"
     assert (user_path / "test.txt").read_text() == "Hello, world!"
     assert (user_path / "folder" / "test.txt").read_text() == "John Doe"
+    assert local_study.get_user_resource("test.txt") == b"Hello, world!"
+    assert local_study.get_user_resource(Path("folder") / "test.txt") == b"John Doe"
 
     # Replace the existing file
     local_study.add_user_resource("test.txt", b"Goodbye, world!")
     assert (user_path / "test.txt").read_text() == "Goodbye, world!"
+    assert local_study.get_user_resource("test.txt") == b"Goodbye, world!"
 
 
 def test_error_cases(local_study: Study) -> None:
@@ -38,6 +41,12 @@ def test_error_cases(local_study: Study) -> None:
     with pytest.raises(UserResourcesCreationError, match="is not located in the user directory"):
         local_study.add_user_resource("../input/file.txt", b"Hello, world!")
 
+    with pytest.raises(UserResourcesCreationError, match="is not located in the user directory"):
+        local_study.get_user_resource("../input/file.txt")
+
     # Located inside the `expansion` folder
     with pytest.raises(UserResourcesCreationError, match="is located inside the expansion directory"):
         local_study.add_user_resource("expansion/settings.ini", b"Hello, world!")
+
+    with pytest.raises(UserResourcesCreationError, match="is located inside the expansion directory"):
+        local_study.get_user_resource("expansion/settings.ini")
