@@ -30,16 +30,29 @@ class Solver(Enum):
 
 
 @dataclass
-class AntaresSimulationParametersAPI:
+class SimulationParametersAPI:
+    """Simulation parameters shared by each type of simulation via the API (Antares or Xpansion)
+
+    Attributes:
+        nb_cpu: Number of CPU needed for the simulation.
+        unzip_output: Whether to automatically unzip the output folder of the simulator.
+        output_suffix: Output suffix to append to the name composed by default by the time-stamp of the launch.
+        launcher: HPC cluster name.
+    """
+
+    nb_cpu: Optional[int] = None
+    unzip_output: bool = True
+    output_suffix: Optional[str] = None
+    launcher: Optional[str] = None
+
+
+@dataclass
+class AntaresSimulationParametersAPI(SimulationParametersAPI):
     """Antares simulation parameters when launching via the API.
 
     Attributes:
         solver: Solver name.
         solver_version: Solver version.
-        nb_cpu: Number of CPU needed for the simulation.
-        unzip_output: Whether to automatically unzip the output folder of the simulator.
-        output_suffix: Output suffix to append to the name composed by default by the time-stamp of the launch.
-        launcher: HPC cluster name.
         preset: Low level parameter preset name for simulation acceleration.
         other_options: Other options for R&D testing and optimizations
             corresponding to a mapping of the CLI arguments for the solver executable.
@@ -47,12 +60,33 @@ class AntaresSimulationParametersAPI:
 
     solver: Optional[Solver] = None
     solver_version: Optional[str] = None
-    nb_cpu: Optional[int] = None
-    unzip_output: bool = True
-    output_suffix: Optional[str] = None
-    launcher: Optional[str] = None
     preset: Optional[str] = None
     other_options: Optional[str] = None
+
+
+class XpansionSimulationMode(Enum):
+    ADEQUACY_CRITERION = "adequacy_criterion"
+    SENSITIVITY_ANALYSIS = "sensitivity_analysis"
+    TRAJECTORY = "trajectory"
+
+
+@dataclass
+class XpansionSimulationParametersAPI(SimulationParametersAPI):
+    """Antares Xpansion parameters when launching via the API.
+
+    Attributes:
+        simulation_mode: If not given, runs a classic xpansion simulation. Otherwise, runs a specific mode of xpansion.
+        output_id: Points towards the existing output to run the sensitivity analysis on.
+    """
+
+    simulation_mode: XpansionSimulationMode | None = None
+    output_id: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.output_id and self.simulation_mode != XpansionSimulationMode.SENSITIVITY_ANALYSIS:
+            raise ValueError("Cannot give an output_id without a sensitivity analysis")
+        if self.simulation_mode == XpansionSimulationMode.SENSITIVITY_ANALYSIS and not self.output_id:
+            raise ValueError("User must give an 'output_id' when running a sensitivity analysis")
 
 
 @dataclass
@@ -75,6 +109,8 @@ class AntaresSimulationParametersLocal:
 
 
 AntaresSimulationParameters = AntaresSimulationParametersLocal | AntaresSimulationParametersAPI
+XpansionSimulationParameters = XpansionSimulationParametersAPI
+SimulationParameters = AntaresSimulationParameters | XpansionSimulationParameters
 
 
 class JobStatus(Enum):
@@ -110,5 +146,5 @@ class Job:
 
     job_id: str
     status: JobStatus
-    parameters: AntaresSimulationParameters
+    parameters: SimulationParameters
     output_id: Optional[str] = None

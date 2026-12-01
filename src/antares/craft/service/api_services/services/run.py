@@ -24,13 +24,17 @@ from antares.craft.exceptions.exceptions import (
     SimulationFailedError,
     SimulationTimeOutError,
     TaskFailedError,
+    XpansionSimulationRunningError,
 )
 from antares.craft.model.simulation import (
     AntaresSimulationParameters,
     AntaresSimulationParametersAPI,
     Job,
     JobStatus,
+    SimulationParameters,
     Solver,
+    XpansionSimulationParameters,
+    XpansionSimulationParametersAPI,
 )
 from antares.craft.service.api_services.utils import wait_task_completion
 from antares.craft.service.base_services import BaseRunService
@@ -58,6 +62,23 @@ def convert_parameters_to_api_query(parameters: AntaresSimulationParametersAPI, 
         body["nb_cpu"] = parameters.nb_cpu
     if parameters.solver is not None and parameters.solver != Solver.SIRIUS:
         body["other_options"] = body.get("other_options", "") + parameters.solver.value
+
+    return url, body
+
+
+def convert_xpansion_parameters_to_api_query(
+    parameters: XpansionSimulationParametersAPI, url: str
+) -> tuple[str, dict[str, Any]]:
+    if parameters.launcher is not None:
+        url += f"?launcher={parameters.launcher}"
+
+    body: dict[str, Any] = {}
+    if parameters.unzip_output:
+        body["auto_unzip"] = True
+    if parameters.output_suffix is not None:
+        body["output_suffix"] = parameters.output_suffix
+    if parameters.nb_cpu:
+        body["nb_cpu"] = parameters.nb_cpu
 
     return url, body
 
@@ -96,7 +117,23 @@ class RunApiService(BaseRunService):
         except APIError as e:
             raise AntaresSimulationRunningError(self.study_id, e.message) from e
 
-    def _get_job_from_id(self, job_id: str, parameters: AntaresSimulationParameters) -> Job:
+    @override
+    def run_xpansion_simulation(self, parameters: Optional[XpansionSimulationParameters] = None) -> Job:
+        parameters = parameters or XpansionSimulationParametersAPI()
+        if not isinstance(parameters, XpansionSimulationParametersAPI):
+            raise XpansionSimulationRunningError(self.study_id, "You used local parameters to run an API study")
+
+        url = f"{self._base_url}/launcher/run/{self.study_id}"
+        url, payload = convert_xpansion_parameters_to_api_query(parameters, url)
+
+        try:
+            response = self._wrapper.post(url, json=payload)
+            job_id = response.json()["job_id"]
+            return self._get_job_from_id(job_id, parameters)
+        except APIError as e:
+            raise AntaresSimulationRunningError(self.study_id, e.message) from e
+
+    def _get_job_from_id(self, job_id: str, parameters: SimulationParameters) -> Job:
         url = f"{self._base_url}/launcher/jobs/{job_id}"
         response = self._wrapper.get(url)
         job_info = response.json()

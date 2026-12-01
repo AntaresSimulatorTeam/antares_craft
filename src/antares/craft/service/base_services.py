@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Dict, Optional
 import pandas as pd
 
 from antares.craft.model.settings.study_settings import StudySettings, StudySettingsUpdate
-from antares.craft.model.simulation import AntaresSimulationParameters, Job
+from antares.craft.model.simulation import AntaresSimulationParameters, Job, XpansionSimulationParameters
 from antares.craft.model.xpansion.candidate import XpansionLinkProfile
 from antares.craft.tools.utils import ConstraintMatrixName, STStorageMatrixName, ThermalClusterMatrixName
 from antares.study.version import StudyVersion
@@ -746,6 +746,10 @@ class BaseRunService(ABC):
 
         Returns: A job representing the simulation task
         """
+        pass
+
+    @abstractmethod
+    def run_xpansion_simulation(self, parameters: Optional[XpansionSimulationParameters] = None) -> Job:
         pass
 
     @abstractmethod
