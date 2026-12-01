@@ -1032,6 +1032,13 @@ class BaseUserResourcesService(ABC):
         """
         pass
 
+    @abstractmethod
+    def get_resource(self, relative_path: Path) -> bytes:
+        """
+        Get a resource inside the `user` folder of the study
+        """
+        pass
+
 
 @dataclass(frozen=True)
 class StudyServices:
