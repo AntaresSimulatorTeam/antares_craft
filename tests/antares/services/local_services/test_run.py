@@ -10,6 +10,8 @@
 #
 # This file is part of the Antares project.
 
+import pytest
+
 from pathlib import Path
 
 from antares.craft import AntaresSimulationParametersAPI
@@ -168,3 +170,15 @@ def test_convert_xaparameters_to_api_query() -> None:
     parameters = XpansionSimulationParametersAPI(simulation_mode=XpansionSimulationMode.ADEQUACY_CRITERION)
     _, payload = convert_xpansion_parameters_to_api_query(parameters, url)
     assert payload == {"auto_unzip": True, "xpansion": {"enabled": True, "adequacy_criterion": True}}
+
+    #############
+    # Error cases
+    #############
+
+    with pytest.raises(
+        ValueError, match="User must give an 'sensitivity_output_id' when running a sensitivity analysis"
+    ):
+        XpansionSimulationParametersAPI(simulation_mode=XpansionSimulationMode.SENSITIVITY_ANALYSIS)
+
+    with pytest.raises(ValueError, match="Cannot give an 'sensitivity_output_id' without a sensitivity analysis"):
+        XpansionSimulationParametersAPI(sensitivity_output_id="an output id")
