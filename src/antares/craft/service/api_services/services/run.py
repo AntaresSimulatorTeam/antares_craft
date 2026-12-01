@@ -135,7 +135,7 @@ class RunApiService(BaseRunService):
         try:
             return self._run_study(url, payload, parameters)
         except APIError as e:
-            raise AntaresSimulationRunningError(self.study_id, e.message) from e
+            raise XpansionSimulationRunningError(self.study_id, e.message) from e
 
     def _run_study(self, url: str, payload: dict[str, Any], parameters: SimulationParameters) -> Job:
         response = self._wrapper.post(url, json=payload)
