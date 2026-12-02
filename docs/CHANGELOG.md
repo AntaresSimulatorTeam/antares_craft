@@ -1,3 +1,10 @@
+v0.20.0 (2026-12-02)
+-------------------
+
+### Features
+- **study**: introduce `get_user_resource` method inside Study class [`#454`](https://github.com/AntaresSimulatorTeam/antares_craft/pull/454)
+- **api, study**: allow users to run Xpansion simulations [`#455`](https://github.com/AntaresSimulatorTeam/antares_craft/pull/455)
+
 v0.19.0 (2026-11-27)
 -------------------
 
