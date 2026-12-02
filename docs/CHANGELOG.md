@@ -1,3 +1,9 @@
+v0.20.1 (2026-12-02)
+-------------------
+
+### Bug fixes
+- **xpansion, run**: allow users to pass `other_options` [`#457`](https://github.com/AntaresSimulatorTeam/antares_craft/pull/457)
+
 v0.20.0 (2026-12-02)
 -------------------
 
