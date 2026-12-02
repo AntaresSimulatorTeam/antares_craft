@@ -10,11 +10,21 @@
 #
 # This file is part of the Antares project.
 
+import pytest
+
 from pathlib import Path
 
 from antares.craft import AntaresSimulationParametersAPI
-from antares.craft.model.simulation import AntaresSimulationParametersLocal, Solver
-from antares.craft.service.api_services.services.run import convert_parameters_to_api_query
+from antares.craft.model.simulation import (
+    AntaresSimulationParametersLocal,
+    Solver,
+    XpansionSimulationMode,
+    XpansionSimulationParametersAPI,
+)
+from antares.craft.service.api_services.services.run import (
+    convert_parameters_to_api_query,
+    convert_xpansion_parameters_to_api_query,
+)
 from antares.craft.service.local_services.services.run import convert_parameters_to_command_line
 from antares.study.version import SolverVersion
 
@@ -116,3 +126,59 @@ def test_convert_parameters_to_api_query() -> None:
     parameters = AntaresSimulationParametersAPI(other_options="xpress presolve")
     _, payload = convert_parameters_to_api_query(parameters, url)
     assert payload == {"auto_unzip": True, "other_options": "xpress presolve"}
+
+
+def test_convert_xaparameters_to_api_query() -> None:
+    url = ""
+
+    # Default parameters
+    parameters = XpansionSimulationParametersAPI()
+    res = convert_xpansion_parameters_to_api_query(parameters, url)
+    assert res == ("", {"auto_unzip": True, "xpansion": {"enabled": True}})
+
+    # Use a specific launcher
+    parameters = XpansionSimulationParametersAPI(launcher="calin2")
+    result, _ = convert_xpansion_parameters_to_api_query(parameters, url)
+    assert result == "?launcher=calin2"
+
+    # Do not unzip the final output
+    parameters = XpansionSimulationParametersAPI(unzip_output=False)
+    res = convert_xpansion_parameters_to_api_query(parameters, url)
+    assert res == ("", {"xpansion": {"enabled": True}})
+
+    # Add an output suffix
+    parameters = XpansionSimulationParametersAPI(output_suffix="my_suffix")
+    _, payload = convert_xpansion_parameters_to_api_query(parameters, url)
+    assert payload == {"auto_unzip": True, "output_suffix": "my_suffix", "xpansion": {"enabled": True}}
+
+    # Asks for a certain amount of CPUs
+    parameters = XpansionSimulationParametersAPI(nb_cpu=12)
+    _, payload = convert_xpansion_parameters_to_api_query(parameters, url)
+    assert payload == {"auto_unzip": True, "nb_cpu": 12, "xpansion": {"enabled": True}}
+
+    # Ask for sensitivity analysis
+    parameters = XpansionSimulationParametersAPI(
+        simulation_mode=XpansionSimulationMode.SENSITIVITY_ANALYSIS, sensitivity_output_id="existing_output"
+    )
+    _, payload = convert_xpansion_parameters_to_api_query(parameters, url)
+    assert payload == {
+        "auto_unzip": True,
+        "xpansion": {"enabled": True, "output_id": "existing_output", "sensitivity_mode": True},
+    }
+
+    # Ask for adequacy criterion run
+    parameters = XpansionSimulationParametersAPI(simulation_mode=XpansionSimulationMode.ADEQUACY_CRITERION)
+    _, payload = convert_xpansion_parameters_to_api_query(parameters, url)
+    assert payload == {"auto_unzip": True, "xpansion": {"enabled": True, "adequacy_criterion": True}}
+
+    #############
+    # Error cases
+    #############
+
+    with pytest.raises(
+        ValueError, match="User must give an 'sensitivity_output_id' when running a sensitivity analysis"
+    ):
+        XpansionSimulationParametersAPI(simulation_mode=XpansionSimulationMode.SENSITIVITY_ANALYSIS)
+
+    with pytest.raises(ValueError, match="Cannot give an 'sensitivity_output_id' without a sensitivity analysis"):
+        XpansionSimulationParametersAPI(sensitivity_output_id="an output id")

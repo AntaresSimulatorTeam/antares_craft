@@ -24,13 +24,18 @@ from antares.craft.exceptions.exceptions import (
     SimulationFailedError,
     SimulationTimeOutError,
     TaskFailedError,
+    XpansionSimulationRunningError,
 )
 from antares.craft.model.simulation import (
     AntaresSimulationParameters,
     AntaresSimulationParametersAPI,
     Job,
     JobStatus,
+    SimulationParameters,
     Solver,
+    XpansionSimulationMode,
+    XpansionSimulationParameters,
+    XpansionSimulationParametersAPI,
 )
 from antares.craft.service.api_services.utils import wait_task_completion
 from antares.craft.service.base_services import BaseRunService
@@ -62,6 +67,31 @@ def convert_parameters_to_api_query(parameters: AntaresSimulationParametersAPI, 
     return url, body
 
 
+def convert_xpansion_parameters_to_api_query(
+    parameters: XpansionSimulationParametersAPI, url: str
+) -> tuple[str, dict[str, Any]]:
+    if parameters.launcher is not None:
+        url += f"?launcher={parameters.launcher}"
+
+    body: dict[str, Any] = {}
+    if parameters.unzip_output:
+        body["auto_unzip"] = True
+    if parameters.output_suffix is not None:
+        body["output_suffix"] = parameters.output_suffix
+    if parameters.nb_cpu:
+        body["nb_cpu"] = parameters.nb_cpu
+
+    body["xpansion"] = {"enabled": True}
+    if parameters.simulation_mode:
+        if parameters.simulation_mode == XpansionSimulationMode.ADEQUACY_CRITERION:
+            body["xpansion"]["adequacy_criterion"] = True
+        else:
+            body["xpansion"]["sensitivity_mode"] = True
+            body["xpansion"]["output_id"] = parameters.sensitivity_output_id
+
+    return url, body
+
+
 def _get_unarchiving_task_id(job: Job, tasks: list[dict[str, Any]]) -> str | None:
     for task in tasks:
         task_name = task["name"]
@@ -79,24 +109,40 @@ class RunApiService(BaseRunService):
         self.study_id = study_id
         self._base_url = f"{self.config.get_host()}/api/v1"
         self._wrapper = RequestWrapper(self.config.set_up_api_conf())
+        self._run_url = f"{self._base_url}/launcher/run/{self.study_id}"
 
     @override
     def run_antares_simulation(self, parameters: Optional[AntaresSimulationParameters] = None) -> Job:
-        url = f"{self._base_url}/launcher/run/{self.study_id}"
         parameters = parameters or AntaresSimulationParametersAPI()
         if not isinstance(parameters, AntaresSimulationParametersAPI):
             raise AntaresSimulationRunningError(self.study_id, "You used local parameters to run an API study")
 
-        url, payload = convert_parameters_to_api_query(parameters, url)
+        url, payload = convert_parameters_to_api_query(parameters, self._run_url)
 
         try:
-            response = self._wrapper.post(url, json=payload)
-            job_id = response.json()["job_id"]
-            return self._get_job_from_id(job_id, parameters)
+            return self._run_study(url, payload, parameters)
         except APIError as e:
             raise AntaresSimulationRunningError(self.study_id, e.message) from e
 
-    def _get_job_from_id(self, job_id: str, parameters: AntaresSimulationParameters) -> Job:
+    @override
+    def run_xpansion_simulation(self, parameters: Optional[XpansionSimulationParameters] = None) -> Job:
+        parameters = parameters or XpansionSimulationParametersAPI()
+        if not isinstance(parameters, XpansionSimulationParametersAPI):
+            raise XpansionSimulationRunningError(self.study_id, "You used local parameters to run an API study")
+
+        url, payload = convert_xpansion_parameters_to_api_query(parameters, self._run_url)
+
+        try:
+            return self._run_study(url, payload, parameters)
+        except APIError as e:
+            raise XpansionSimulationRunningError(self.study_id, e.message) from e
+
+    def _run_study(self, url: str, payload: dict[str, Any], parameters: SimulationParameters) -> Job:
+        response = self._wrapper.post(url, json=payload)
+        job_id = response.json()["job_id"]
+        return self._get_job_from_id(job_id, parameters)
+
+    def _get_job_from_id(self, job_id: str, parameters: SimulationParameters) -> Job:
         url = f"{self._base_url}/launcher/jobs/{job_id}"
         response = self._wrapper.get(url)
         job_info = response.json()

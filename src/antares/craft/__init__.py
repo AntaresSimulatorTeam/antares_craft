@@ -80,7 +80,13 @@ from antares.craft.model.settings.optimization import (
 from antares.craft.model.settings.playlist_parameters import PlaylistParameters
 from antares.craft.model.settings.study_settings import StudySettingsUpdate
 from antares.craft.model.settings.thematic_trimming import ThematicTrimmingParameters
-from antares.craft.model.simulation import AntaresSimulationParametersAPI, AntaresSimulationParametersLocal, Solver
+from antares.craft.model.simulation import (
+    AntaresSimulationParametersAPI,
+    AntaresSimulationParametersLocal,
+    Solver,
+    XpansionSimulationMode,
+    XpansionSimulationParametersAPI,
+)
 from antares.craft.model.st_storage import (
     AdditionalConstraintOperator,
     AdditionalConstraintVariable,
@@ -178,6 +184,7 @@ __all__ = [
     "XpansionLinkProfile",
     "AdditionalConstraintVariable",
     "AdditionalConstraintOperator",
+    "XpansionSimulationMode",
     # Model classes
     "AdequacyPatchParametersUpdate",
     "AdvancedParametersUpdate",
@@ -214,6 +221,7 @@ __all__ = [
     "Solver",
     "AntaresSimulationParametersLocal",
     "AntaresSimulationParametersAPI",
+    "XpansionSimulationParametersAPI",
     "STStorageProperties",
     "STStoragePropertiesUpdate",
     "ThermalClusterProperties",

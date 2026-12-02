@@ -47,7 +47,7 @@ from antares.craft.model.link import Link, LinkProperties, LinkPropertiesUpdate,
 from antares.craft.model.output import Output
 from antares.craft.model.renewable import RenewableCluster, RenewableClusterPropertiesUpdate
 from antares.craft.model.settings.study_settings import StudySettings, StudySettingsUpdate
-from antares.craft.model.simulation import AntaresSimulationParameters, Job
+from antares.craft.model.simulation import AntaresSimulationParameters, Job, XpansionSimulationParameters
 from antares.craft.model.st_storage import STStorage
 from antares.craft.model.thermal import ThermalCluster, ThermalClusterPropertiesUpdate
 from antares.craft.model.xpansion.xpansion_configuration import XpansionConfiguration
@@ -440,6 +440,19 @@ class Study:
             A job representing the simulation task.
         """
         return self._run_service.run_antares_simulation(parameters)
+
+    def run_xpansion_simulation(self, parameters: Optional[XpansionSimulationParameters] = None) -> Job:
+        """Runs the Xpansion simulation.
+
+        This method starts an xpansion simulation with the given parameters.
+
+        Args:
+            parameters: The simulation parameters (solver, number of CPU...).
+
+        Returns:
+            A job representing the xpansion simulation task.
+        """
+        return self._run_service.run_xpansion_simulation(parameters)
 
     def wait_job_completion(self, job: Job, time_out: int = 172800) -> None:
         """

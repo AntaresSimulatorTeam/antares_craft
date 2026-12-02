@@ -28,6 +28,7 @@ from antares.craft.model.simulation import (
     Job,
     JobStatus,
     Solver,
+    XpansionSimulationParameters,
 )
 from antares.craft.service.base_services import BaseRunService
 from antares.study.version import SolverVersion
@@ -90,6 +91,10 @@ class RunLocalService(BaseRunService):
         )
 
         return Job(job_id=str(process.pid), status=JobStatus.RUNNING, parameters=parameters, output_id=None)
+
+    @override
+    def run_xpansion_simulation(self, parameters: Optional[XpansionSimulationParameters] = None) -> Job:
+        raise NotImplementedError("Not implemented yet")
 
     @override
     def wait_job_completion(self, job: Job, time_out: int) -> None:
