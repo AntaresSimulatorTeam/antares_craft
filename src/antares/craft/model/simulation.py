@@ -38,12 +38,15 @@ class SimulationParametersAPI:
         unzip_output: Whether to automatically unzip the output folder of the simulator.
         output_suffix: Output suffix to append to the name composed by default by the time-stamp of the launch.
         launcher: HPC cluster name.
+        other_options: Other options for R&D testing and optimizations
+            corresponding to a mapping of the CLI arguments for the solver executable.
     """
 
     nb_cpu: Optional[int] = None
     unzip_output: bool = True
     output_suffix: Optional[str] = None
     launcher: Optional[str] = None
+    other_options: Optional[str] = None
 
 
 @dataclass
@@ -54,14 +57,11 @@ class AntaresSimulationParametersAPI(SimulationParametersAPI):
         solver: Solver name.
         solver_version: Solver version.
         preset: Low level parameter preset name for simulation acceleration.
-        other_options: Other options for R&D testing and optimizations
-            corresponding to a mapping of the CLI arguments for the solver executable.
     """
 
     solver: Optional[Solver] = None
     solver_version: Optional[str] = None
     preset: Optional[str] = None
-    other_options: Optional[str] = None
 
 
 class XpansionSimulationMode(Enum):

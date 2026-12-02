@@ -171,6 +171,11 @@ def test_convert_xaparameters_to_api_query() -> None:
     _, payload = convert_xpansion_parameters_to_api_query(parameters, url)
     assert payload == {"auto_unzip": True, "xpansion": {"enabled": True, "adequacy_criterion": True}}
 
+    # Ask for classic Xpansion simu but with other options -> Used by the R&D team
+    parameters = XpansionSimulationParametersAPI(other_options="balancing")
+    _, payload = convert_xpansion_parameters_to_api_query(parameters, url)
+    assert payload == {"auto_unzip": True, "xpansion": {"enabled": True}, "other_options": "balancing"}
+
     #############
     # Error cases
     #############

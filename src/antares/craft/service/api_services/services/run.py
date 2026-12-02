@@ -58,7 +58,7 @@ def convert_parameters_to_api_query(parameters: AntaresSimulationParametersAPI, 
     if parameters.output_suffix is not None:
         body["output_suffix"] = parameters.output_suffix
     if parameters.other_options:
-        body["other_options"] = parameters.other_options or ""
+        body["other_options"] = parameters.other_options
     if parameters.nb_cpu:
         body["nb_cpu"] = parameters.nb_cpu
     if parameters.solver is not None and parameters.solver != Solver.SIRIUS:
@@ -80,6 +80,8 @@ def convert_xpansion_parameters_to_api_query(
         body["output_suffix"] = parameters.output_suffix
     if parameters.nb_cpu:
         body["nb_cpu"] = parameters.nb_cpu
+    if parameters.other_options:
+        body["other_options"] = parameters.other_options
 
     body["xpansion"] = {"enabled": True}
     if parameters.simulation_mode:
