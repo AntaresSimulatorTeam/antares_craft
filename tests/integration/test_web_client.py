@@ -1011,6 +1011,14 @@ class TestWebClient:
         matrix_values = aggregated_matrix.loc[0:99, "timeId"].tolist()
         assert expected_values == matrix_values
 
+        # ===== Output get_raw_file_content =====
+
+        raw_content = output.get_raw_file_content("annualSystemCost.txt")
+        assert raw_content == b"EXP : 0\nSTD : 0\nMIN : 0\nMAX : 0\n"
+
+        raw_content = output.get_raw_file_content("economy/mc-all/grid/areas.txt")
+        assert raw_content == b"id\tname\nbe\tBE?\nfr\tFR\n"
+
         # ===== Output deletion =====
 
         # run two new simulations for creating more outputs
