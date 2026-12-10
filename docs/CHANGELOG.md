@@ -1,3 +1,9 @@
+v0.21.0 (2026-12-10)
+-------------------
+
+### Features
+- **output**: add `get_raw_file_content` method [`#459`](https://github.com/AntaresSimulatorTeam/antares_craft/pull/459)
+
 v0.20.1 (2026-12-02)
 -------------------
 
