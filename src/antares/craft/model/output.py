@@ -12,6 +12,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
+from pathlib import Path
 from typing import Optional
 
 import pandas as pd
@@ -795,3 +796,13 @@ class Output:
         return self._output_service.get_st_storage_additional_constraints_numbers(
             area_id, st_storage_id, constraint_id, self._name
         )
+
+    def get_raw_file_content(self, relative_path: str | Path) -> bytes:
+        """Get the raw content of a file at the given path relative to the output directory.
+
+        Returns:
+            The raw content of the file as bytes.
+        """
+        if isinstance(relative_path, str):
+            relative_path = Path(relative_path)
+        return self._output_service.get_raw_file_content(self._name, relative_path)

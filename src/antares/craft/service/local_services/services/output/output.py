@@ -16,7 +16,11 @@ import pandas as pd
 from typing_extensions import override
 
 from antares.craft.config.local_configuration import LocalConfiguration
-from antares.craft.exceptions.exceptions import OutputDataRetrievalError, XpansionOutputParsingError
+from antares.craft.exceptions.exceptions import (
+    OutputDataRetrievalError,
+    OutputRawFileContentRetrievalError,
+    XpansionOutputParsingError,
+)
 from antares.craft.model.output import AggregationEntry, Frequency, XpansionResult, XpansionSensitivityResult
 from antares.craft.service.base_services import BaseOutputService
 from antares.craft.service.local_services.services.output.output_aggregation import AggregatorManager, export_df_chunks
@@ -131,3 +135,21 @@ class OutputLocalService(BaseOutputService):
             self._get_ts_numbers_path(output_id) / "st-storage" / area_id / st_storage_id / f"{constraint_id}.txt"
         )
         return self._read_ts_numbers_file(file_path, output_id)
+
+    @override
+    def get_raw_file_content(self, output_id: str, relative_path: Path) -> bytes:
+        output_path = self.config.study_path / "output" / output_id
+        file_path = (output_path / relative_path).resolve()
+
+        # Ensures the path isn't transversal
+        if not file_path.is_relative_to(output_path):
+            raise OutputRawFileContentRetrievalError(
+                self.config.study_path.name, output_id, f"Path {relative_path} is not located in the output directory"
+            )
+        # Ensures the path is a file
+        if not file_path.is_file():
+            raise OutputRawFileContentRetrievalError(
+                self.config.study_path.name, output_id, f"Path {relative_path} is not a file"
+            )
+
+        return file_path.read_bytes()

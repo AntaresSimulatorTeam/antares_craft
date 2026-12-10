@@ -23,6 +23,7 @@ from antares.craft.api_conf.request_wrapper import RequestWrapper
 from antares.craft.exceptions.exceptions import (
     AggregateCreationError,
     APIError,
+    OutputRawFileContentRetrievalError,
     TsNumbersOutputParsingError,
     XpansionOutputParsingError,
 )
@@ -184,3 +185,12 @@ class OutputApiService(BaseOutputService):
     ) -> dict[int, int]:
         full_path = f"{self._get_ts_numbers_path(output_id)}/st-storage/{area_id}/{st_storage_id}/{constraint_id}"
         return self._get_ts_numbers(output_id, full_path, "st-storages constraints")
+
+    @override
+    def get_raw_file_content(self, output_id: str, relative_path: Path) -> bytes:
+        raw_url = f"{self._base_url}/studies/{self.study_id}/outputs/{output_id}/raw-files/content?path={relative_path.as_posix()}"
+        try:
+            response = self._wrapper.get(raw_url)
+            return response.content
+        except APIError as e:
+            raise OutputRawFileContentRetrievalError(self.study_id, output_id, e.message)

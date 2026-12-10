@@ -731,3 +731,9 @@ class UserResourcesCreationError(Exception):
 class UserResourcesRetrievalError(Exception):
     def __init__(self, message: str) -> None:
         super().__init__(message)
+
+
+class OutputRawFileContentRetrievalError(Exception):
+    def __init__(self, study_id: str, output_id: str, message: str) -> None:
+        msg = f"Could not retrieve the content of the file for study {study_id}, output {output_id}, due to: {message}"
+        super().__init__(msg)
