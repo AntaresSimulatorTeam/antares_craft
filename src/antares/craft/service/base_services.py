@@ -850,6 +850,10 @@ class BaseOutputService(ABC):
     ) -> dict[int, int]:
         pass
 
+    @abstractmethod
+    def get_raw_file_content(self, output_id: str, relative_path: Path) -> bytes:
+        pass
+
 
 class BaseStudySettingsService(ABC):
     @abstractmethod

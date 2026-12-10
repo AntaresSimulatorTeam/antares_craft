@@ -37,6 +37,7 @@ from antares.craft import (
     LinkStyle,
     LinkUi,
     Occurrence,
+    Output,
     RenewableClusterProperties,
     STStorageAdditionalConstraint,
     STStorageGroup,
@@ -48,19 +49,23 @@ from antares.craft import (
     read_outputs_local,
     read_study_local,
 )
-from antares.craft.exceptions.exceptions import AntaresSimulationRunningError, OutputDataRetrievalError
+from antares.craft.exceptions.exceptions import (
+    AntaresSimulationRunningError,
+    OutputDataRetrievalError,
+    OutputRawFileContentRetrievalError,
+)
 from antares.craft.model.commons import STUDY_VERSION_8_8, STUDY_VERSION_9_3
 from antares.craft.model.simulation import AntaresSimulationParametersLocal, JobStatus
 from antares.study.version import StudyVersion
 
 
-def find_executable_path(version: str) -> Path:
+def find_executable_path(version: StudyVersion) -> Path:
     solver_parent_path = (
         [p for p in Path(__file__).parents if p.name == "antares_craft"][0]
         / "AntaresWebDesktop"
         / "AntaresWeb"
         / "antares_solver"
-        / version
+        / "_".join(f"{version:2d}".split("."))
     )
     return list(solver_parent_path.glob("antares-*"))[0]
 
@@ -124,6 +129,20 @@ def _set_up_real_case_study(path: Path, version: StudyVersion) -> Study:
     return study
 
 
+def _run_simulation(study_version: StudyVersion, tmp_path: Path) -> Output:
+    solver_path = find_executable_path(study_version)
+    study = _set_up_real_case_study(tmp_path, study_version)
+
+    # Run the Simulation
+    default_parameters = AntaresSimulationParametersLocal(solver_path=solver_path)
+    job = study.run_antares_simulation(default_parameters)
+    study.wait_job_completion(job)
+    assert job.status == JobStatus.SUCCESS
+
+    output = next(iter(study.get_outputs().values()))
+    return output
+
+
 class TestLocalLauncher:
     def test_error_case(self, tmp_path: Path) -> None:
         study = create_study_local("test study", "880", tmp_path)
@@ -137,7 +156,7 @@ class TestLocalLauncher:
         study = read_study_local(tmp_path / "test study")
 
         # Asserts running a simulation without areas fail and doesn't create an output file
-        solver_path = find_executable_path("8_8")
+        solver_path = find_executable_path(STUDY_VERSION_8_8)
         default_parameters = AntaresSimulationParametersLocal(solver_path=solver_path)
         job = study.run_antares_simulation(default_parameters)
         study.wait_job_completion(job)
@@ -148,7 +167,7 @@ class TestLocalLauncher:
         assert list(output_path.iterdir()) == []
 
     def test_lifecycle(self, tmp_path: Path) -> None:
-        solver_path = find_executable_path("8_8")
+        solver_path = find_executable_path(STUDY_VERSION_8_8)
         study = create_study_local("test study", "880", tmp_path)
         output_path = Path(study.path / "output")
 
@@ -221,7 +240,7 @@ class TestLocalLauncher:
 
     @pytest.mark.parametrize("version", ["8.8", "9.2", "9.3", "10.2"])
     def test_versions(self, tmp_path: Path, version: str) -> None:
-        solver_path = find_executable_path("_".join(version.split(".")))
+        solver_path = find_executable_path(StudyVersion.parse(version))
         default_parameters = AntaresSimulationParametersLocal(solver_path=solver_path)
         study = create_study_local("test study", version, tmp_path)
 
@@ -232,16 +251,9 @@ class TestLocalLauncher:
         assert job.status == JobStatus.SUCCESS
 
     def test_simulation_succeeds_with_real_study(self, tmp_path: Path) -> None:
-        solver_path = find_executable_path("8_8")
-        study = _set_up_real_case_study(tmp_path, STUDY_VERSION_8_8)
-        # Run the simulation
-        default_parameters = AntaresSimulationParametersLocal(solver_path=solver_path)
-        job = study.run_antares_simulation(default_parameters)
-        study.wait_job_completion(job)
-        assert job.status == JobStatus.SUCCESS
+        output = _run_simulation(STUDY_VERSION_8_8, tmp_path)
 
         # Ensure we're able to read the binding constraints results
-        output = next(iter(study.get_outputs().values()))
 
         mc_all_res = output.get_mc_all_binding_constraints(frequency=Frequency.ANNUAL)
         assert mc_all_res.to_numpy().tolist() == [[0.0, 0.0, 0.0, 0.0]]
@@ -257,7 +269,7 @@ class TestLocalLauncher:
         assert mc_ind_res.to_numpy().tolist() == 12 * [[0.0]]
 
     def test_ts_numbers(self, tmp_path: Path) -> None:
-        solver_path = find_executable_path("9_3")
+        solver_path = find_executable_path(STUDY_VERSION_9_3)
         study = _set_up_real_case_study(tmp_path, STUDY_VERSION_9_3)
 
         # Create a short-term storage constraint
@@ -305,3 +317,30 @@ class TestLocalLauncher:
         output = next(iter(study.get_outputs().values()))
         with pytest.raises(OutputDataRetrievalError, match="The `ts-numbers` folder does not exist"):
             output.get_solar_ts_numbers("fr")
+
+
+def test_get_raw_file_content(tmp_path: Path) -> None:
+    output = _run_simulation(STUDY_VERSION_9_3, tmp_path)
+
+    # Check the raw file content retrieval
+    content = output.get_raw_file_content("annualSystemCost.txt")
+    assert content == b"EXP : 0\nSTD : 0\nMIN : 0\nMAX : 0\n"
+
+    content = output.get_raw_file_content("economy/mc-all/grid/areas.txt")
+    assert content == b"id\tname\nbe\tbe\nfr\tFR\n"
+
+    ######################
+    # Error cases
+    ######################
+
+    with pytest.raises(OutputRawFileContentRetrievalError, match="Path 'fake_file.txt' does not exist"):
+        output.get_raw_file_content("fake_file.txt")
+
+    with pytest.raises(
+        OutputRawFileContentRetrievalError,
+        match="Path '../../settings/generaldata.ini' is not located in the output directory",
+    ):
+        output.get_raw_file_content("../../settings/generaldata.ini")
+
+    with pytest.raises(OutputRawFileContentRetrievalError, match="Path 'economy' is not a file"):
+        output.get_raw_file_content("economy")
