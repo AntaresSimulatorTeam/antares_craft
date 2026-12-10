@@ -143,16 +143,17 @@ class OutputLocalService(BaseOutputService):
 
         # Ensures the path isn't transversal
         study_name = self.config.study_path.name
+        path_as_string = relative_path.as_posix()
         if not file_path.is_relative_to(output_path):
             raise OutputRawFileContentRetrievalError(
-                study_name, output_id, f"Path '{relative_path}' is not located in the output directory"
+                study_name, output_id, f"Path '{path_as_string}' is not located in the output directory"
             )
         # Ensures the path exists
         if not file_path.exists():
-            raise OutputRawFileContentRetrievalError(study_name, output_id, f"Path '{relative_path}' does not exist")
+            raise OutputRawFileContentRetrievalError(study_name, output_id, f"Path '{path_as_string}' does not exist")
 
         # Ensures the path is a file
         if not file_path.is_file():
-            raise OutputRawFileContentRetrievalError(study_name, output_id, f"Path '{relative_path}' is not a file")
+            raise OutputRawFileContentRetrievalError(study_name, output_id, f"Path '{path_as_string}' is not a file")
 
         return file_path.read_bytes()
