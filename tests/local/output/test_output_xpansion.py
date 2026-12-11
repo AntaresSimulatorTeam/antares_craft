@@ -16,10 +16,13 @@ from pathlib import Path
 from antares.craft import Study
 from antares.craft.model.output import (
     Output,
-    XpansionResult,
-    XpansionSensitivityResult,
 )
 from antares.craft.service.local_services.factory import read_study_local
+from tests.conftest import (
+    get_xpansion_expected_output,
+    get_xpansion_output_path,
+    get_xpansion_sensitivity_expected_output,
+)
 
 
 class TestXpansionOutputReading:
@@ -32,19 +35,13 @@ class TestXpansionOutputReading:
         study = read_study_local(study_path)
         return study.get_outputs().values().__iter__().__next__()
 
-    def test_nominal_case(
-        self,
-        local_study: Study,
-        xpansion_output_path: Path,
-        xpansion_expected_output: XpansionResult,
-        xpansion_sensitivity_expected_output: XpansionSensitivityResult,
-    ) -> None:
-        output = self._set_up(local_study, xpansion_output_path)
+    def test_nominal_case(self, local_study: Study) -> None:
+        output = self._set_up(local_study, get_xpansion_output_path())
         assert output.name == "xpansion_output"
         assert not output.archived
 
         result = output.get_xpansion_result()
-        assert result == xpansion_expected_output
+        assert result == get_xpansion_expected_output()
 
         sensi_result = output.get_xpansion_sensitivity_result()
-        assert sensi_result == xpansion_sensitivity_expected_output
+        assert sensi_result == get_xpansion_sensitivity_expected_output()
