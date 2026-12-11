@@ -53,7 +53,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libegl1 libgl1-mesa-glx
-          chmod +x AntaresWebDesktop/AntaresWeb/AntaresWebServer
+          chmod -R +x AntaresWebDesktop/AntaresWeb/antares_solver
 
       - name: Run all tests (with coverage on Ubuntu)
         run: tox -e ${{ matrix.tox_env }}
