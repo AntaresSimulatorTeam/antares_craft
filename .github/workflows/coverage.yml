@@ -36,7 +36,6 @@ jobs:
         run: |
           bash scripts/find_release.sh $VERSION $FILENAME
           python -m zipfile -e "$FILENAME.zip" AntaresWebDesktop
-          chmod +x AntaresWebDesktop/AntaresWebDesktop*
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -49,11 +48,12 @@ jobs:
           pip install tox~=4.21.2
           pip install tox-uv~=1.11.3
 
-      - name: Install GUI dependencies needed to start the Desktop app on Ubuntu
+      - name: Install GUI dependencies needed to start the Desktop app on Ubuntu + Fix permissions
         if: matrix.is_ubuntu
         run: |
           sudo apt-get update
           sudo apt-get install -y libegl1 libgl1-mesa-glx
+          chmod +x AntaresWebDesktop/AntaresWeb/AntaresWebServer
 
       - name: Run all tests (with coverage on Ubuntu)
         run: tox -e ${{ matrix.tox_env }}
