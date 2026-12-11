@@ -33,9 +33,16 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.DAILY_CI }}
           REPO: AntaresSimulatorTeam/antares_desktop
           FILENAME: AntaresWeb-${{ matrix.os }}-${{ env.VERSION }}
-        run: |
-          bash scripts/find_release.sh $VERSION $FILENAME
-          unzip -o $FILENAME -d ./AntaresWebDesktop
+        run: bash scripts/find_release.sh $VERSION $FILENAME
+
+      - name: Unzip AntaresWebDesktop asset (Ubuntu)
+        if: matrix.is_ubuntu
+        run: unzip -o $FILENAME -d ./AntaresWebDesktop
+
+      - name: Unzip AntaresWebDesktop asset (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        run: 7z x "$FILENAME.zip" -oAntaresWebDesktop -y
 
       - name: Set up Python
         uses: actions/setup-python@v6
