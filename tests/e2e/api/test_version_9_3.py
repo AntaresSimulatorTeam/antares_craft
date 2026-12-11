@@ -178,7 +178,7 @@ def handle_version_9_3_part(api_config: APIconf) -> None:
 
     # Check the binding constraints results
     mc_all_results = output.get_mc_all_binding_constraints(Frequency.MONTHLY)
-    assert mc_all_results.columns.to_list() == [
+    assert mc_all_results.columns.to_list() == [  # type: ignore
         ("c1 (<)", "Euro", "EXP"),
         ("c1 (<)", "Euro", "std"),
         ("c1 (<)", "Euro", "min"),
@@ -187,5 +187,5 @@ def handle_version_9_3_part(api_config: APIconf) -> None:
     assert mc_all_results.to_numpy().tolist() == 12 * [4 * [0.0]]
 
     mc_ind_results = output.get_mc_ind_binding_constraints(1, Frequency.ANNUAL)
-    assert mc_ind_results.columns.to_list() == [("c1 (<)", "Euro", "")]
+    assert mc_ind_results.columns.to_list() == [("c1 (<)", "Euro", "")]  # type: ignore
     assert mc_ind_results.to_numpy().tolist() == [[0.0]]
