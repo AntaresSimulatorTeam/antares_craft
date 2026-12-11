@@ -41,7 +41,7 @@ from antares.craft.model.settings.adequacy_patch import AdequacyPatchParameters
 from antares.craft.model.settings.advanced_parameters import AdvancedParameters
 from antares.craft.model.settings.study_settings import StudySettings
 from antares.craft.model.simulation import Job, JobStatus
-from tests.integration.antares_web_desktop import AntaresWebDesktop
+from tests.api.antares_web_desktop import AntaresWebDesktop
 
 ASSETS_DIR = Path(__file__).parent / "assets"
 
@@ -1047,7 +1047,7 @@ class TestWebClient:
         # ===== Test study moving =====
 
         new_path = Path("/new/path/test")
-        assert study.path == PurePath(".")
+        assert study.path == PurePath("../integration")
         study.move(new_path)
         assert study.path == PurePath(f"new/path/test/{study.service.study_id}")
 
@@ -1083,7 +1083,7 @@ class TestWebClient:
         # importing without moving the study
         imported_study = import_study_api(api_config, zip_study_path, None)
 
-        assert imported_study.path == PurePath(".")
+        assert imported_study.path == PurePath("../integration")
 
         # importing with moving the study
         path_test = Path("/new/test/studies")
