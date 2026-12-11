@@ -39,8 +39,6 @@ from tests.e2e.api.test_version_9_3 import handle_version_9_3_part
 from tests.e2e.api.test_version_10_2 import handle_version_10_2_part
 from tests.e2e.api.test_xpansion import handle_xpansion_part
 
-ASSETS_DIR = Path(__file__).parent / "assets"
-
 
 @pytest.fixture
 def antares_web() -> Generator[AntaresWebDesktop, None, None]:
