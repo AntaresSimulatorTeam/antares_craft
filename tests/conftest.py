@@ -84,16 +84,18 @@ def default_thematic_trimming_88() -> ThematicTrimmingParameters:
 
 @pytest.fixture
 def xpansion_input_path() -> Path:
+    return get_xpansion_input_path()
+
+
+def get_xpansion_input_path() -> Path:
     return Path(__file__).parent / "assets" / "expansion_in.zip"
 
 
-@pytest.fixture
-def xpansion_output_path() -> Path:
+def get_xpansion_output_path() -> Path:
     return Path(__file__).parent / "assets" / "expansion_out.zip"
 
 
-@pytest.fixture
-def xpansion_expected_output() -> XpansionResult:
+def get_xpansion_expected_output() -> XpansionResult:
     return XpansionResult(
         antares=XpansionOutputAntares(version="9.2.1-rc2"),
         antares_xpansion=XpansionOutputAntares(version="1.4.0"),
@@ -514,8 +516,7 @@ def xpansion_expected_output() -> XpansionResult:
     )
 
 
-@pytest.fixture
-def xpansion_sensitivity_expected_output() -> XpansionSensitivityResult:
+def get_xpansion_sensitivity_expected_output() -> XpansionSensitivityResult:
     return XpansionSensitivityResult(
         antares=XpansionOutputAntares(version="9.2.0-rc7"),
         antares_xpansion=XpansionOutputAntares(version="1.4.0"),

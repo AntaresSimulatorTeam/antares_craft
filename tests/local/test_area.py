@@ -48,7 +48,7 @@ from antares.craft.service.local_services.services.area import AreaLocalService
 from antares.craft.tools import matrix_tool
 from antares.craft.tools.serde_local.ini_reader import IniReader
 from antares.craft.tools.time_series_tool import TimeSeriesFileType
-from tests.antares.services.local_services.conftest import RUN_ON_WINDOWS
+from tests.local.conftest import RUN_ON_WINDOWS
 
 
 class TestCreateRenewablesCluster:

@@ -39,4 +39,4 @@ jobs:
 
       - name: Performs API integration test
         run: |
-          pytest tests/integration/test_web_client.py
+          pytest tests/e2e/api/test_web_client.py
