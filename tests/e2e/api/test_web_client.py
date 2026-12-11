@@ -1047,7 +1047,7 @@ class TestWebClient:
         # ===== Test study moving =====
 
         new_path = Path("/new/path/test")
-        assert study.path == PurePath("../integration")
+        assert study.path == PurePath(".")
         study.move(new_path)
         assert study.path == PurePath(f"new/path/test/{study.service.study_id}")
 
@@ -1083,7 +1083,7 @@ class TestWebClient:
         # importing without moving the study
         imported_study = import_study_api(api_config, zip_study_path, None)
 
-        assert imported_study.path == PurePath("../integration")
+        assert imported_study.path == PurePath(".")
 
         # importing with moving the study
         path_test = Path("/new/test/studies")
