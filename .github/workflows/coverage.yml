@@ -37,6 +37,7 @@ jobs:
 
       - name: Unzip AntaresWebDesktop asset (Ubuntu)
         if: matrix.is_ubuntu
+        shell: bash
         run: unzip -o $FILENAME -d ./AntaresWebDesktop
 
       - name: Unzip AntaresWebDesktop asset (Windows)
