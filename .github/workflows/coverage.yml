@@ -36,6 +36,7 @@ jobs:
         run: |
           bash scripts/find_release.sh $VERSION $FILENAME
           python -m zipfile -e "$FILENAME.zip" AntaresWebDesktop
+          chmod +x AntaresWebDesktop/AntaresWebDesktop*
 
       - name: Set up Python
         uses: actions/setup-python@v6
