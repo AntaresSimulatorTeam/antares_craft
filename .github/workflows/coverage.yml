@@ -35,7 +35,7 @@ jobs:
           FILENAME: AntaresWeb-${{ matrix.os }}-${{ env.VERSION }}
         run: |
           bash scripts/find_release.sh $VERSION $FILENAME
-          unzip -o $FILENAME -d ./AntaresWebDesktop
+          7z x "$FILENAME" -o./AntaresWebDesktop -y
 
       - name: Set up Python
         uses: actions/setup-python@v6
