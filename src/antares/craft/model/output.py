@@ -826,7 +826,7 @@ class AntaresOutput(Output):
 
     @override
     def as_gems_output(self) -> "GemsOutput":
-        raise OutputDowncastingError(self._name, self.__class__.name)
+        raise OutputDowncastingError(self._name, self.__class__.__name__)
 
     @override
     def as_antares_output(self) -> "AntaresOutput":
@@ -844,4 +844,4 @@ class GemsOutput(Output):
 
     @override
     def as_antares_output(self) -> "AntaresOutput":
-        raise OutputDowncastingError(self.name, self.__class__.name)
+        raise OutputDowncastingError(self.name, self.__class__.__name__)
