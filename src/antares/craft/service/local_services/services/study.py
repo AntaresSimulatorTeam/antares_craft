@@ -186,6 +186,14 @@ class StudyLocalService(BaseStudyService):
             for folder in self._output_path.iterdir():
                 output_name = folder.name
                 archived = True if output_name.endswith(".zip") else False
+                """
+                        if (output_dir / GEMS_VIEWS_DIR).is_dir():
+            return OutputType.GEMS_VIEWS  # implicit interface agreement with the Simulator
+        return OutputType.LEGACY
+
+                
+                """
+
                 output = AntaresOutput(name=output_name, archived=archived, output_service=self.output_service)
                 outputs[output.name] = output
         return outputs
