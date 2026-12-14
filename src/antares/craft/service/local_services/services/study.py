@@ -12,9 +12,10 @@
 import copy
 import shutil
 import tempfile
+import zipfile
 
 from pathlib import Path, PurePath
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Type
 
 import numpy as np
 import pandas as pd
@@ -28,7 +29,7 @@ from antares.craft.model.area import Area
 from antares.craft.model.binding_constraint import (
     BindingConstraint,
 )
-from antares.craft.model.output import AntaresOutput, Output
+from antares.craft.model.output import AntaresOutput, GemsOutput, Output
 from antares.craft.model.thermal import LocalTSGenerationBehavior
 from antares.craft.service.base_services import BaseOutputService, BaseStudyService
 from antares.craft.service.local_services.models.scenario_builder import ScenarioBuilderLocal
@@ -45,6 +46,25 @@ from antares.tsgen.ts_generator import OutageGenerationParameters, ThermalCluste
 
 if TYPE_CHECKING:
     from antares.craft.model.study import Study
+
+
+GEMS_VIEWS_DIR = "views"
+
+
+def _get_output_class(output_path: Path, archived: bool) -> Type[Output]:
+    """
+    Determine the output type based on the existence of the `views` directory at the root of the output path.
+    """
+    if archived:
+        has_views = False
+        with zipfile.ZipFile(output_path) as zf:
+            for file in zf.namelist():
+                if file.startswith(f"{GEMS_VIEWS_DIR}/"):
+                    has_views = True
+                    break
+    else:
+        has_views = (output_path / GEMS_VIEWS_DIR).is_dir()
+    return GemsOutput if has_views else AntaresOutput
 
 
 def _replace_safely_original_files(study_path: Path, tmp_path: Path) -> None:
@@ -186,15 +206,8 @@ class StudyLocalService(BaseStudyService):
             for folder in self._output_path.iterdir():
                 output_name = folder.name
                 archived = True if output_name.endswith(".zip") else False
-                """
-                        if (output_dir / GEMS_VIEWS_DIR).is_dir():
-            return OutputType.GEMS_VIEWS  # implicit interface agreement with the Simulator
-        return OutputType.LEGACY
-
-                
-                """
-
-                output = AntaresOutput(name=output_name, archived=archived, output_service=self.output_service)
+                output_class = _get_output_class(folder, archived)
+                output = output_class(name=output_name, archived=archived, output_service=self.output_service)
                 outputs[output.name] = output
         return outputs
 
