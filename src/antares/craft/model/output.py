@@ -368,6 +368,26 @@ class Output:
         """Whether the output is archived."""
         return self._archived
 
+    def get_xpansion_result(self) -> XpansionResult:
+        """Get xpansion result.
+
+        Returns:
+            Xpansion results.
+        """
+        return self._output_service.get_xpansion_result(self.name)
+
+    def get_xpansion_sensitivity_result(self) -> XpansionSensitivityResult:
+        """Get xpansion sensitivity results.
+
+        Returns:
+            Xpansion sensitivity results.
+        """
+        return self._output_service.get_xpansion_sensitivity_result(self.name)
+
+
+class AntaresOutput(Output):
+    """Output of an Antares Simulator simulation."""
+
     def get_mc_all_area(self, frequency: Frequency, data_type: MCAllAreasDataType, area: str) -> pd.DataFrame:
         """Get synthetic output data from a simulation for a specific area.
 
@@ -704,23 +724,6 @@ class Output:
         )
 
         return self._output_service.aggregate_values(self.name, aggregation_entry, "links", "all")
-
-    def get_xpansion_result(self) -> XpansionResult:
-        """Get xpansion result.
-
-        Returns:
-            Xpansion results.
-        """
-        return self._output_service.get_xpansion_result(self.name)
-
-    def get_xpansion_sensitivity_result(self) -> XpansionSensitivityResult:
-        """Get xpansion sensitivity results.
-
-        Returns:
-            Xpansion sensitivity results.
-        """
-        return self._output_service.get_xpansion_sensitivity_result(self.name)
-
     def get_solar_ts_numbers(self, area_id: str) -> dict[int, int]:
         """Get solar time series numbers.
 
@@ -806,3 +809,7 @@ class Output:
         if isinstance(relative_path, str):
             relative_path = Path(relative_path)
         return self._output_service.get_raw_file_content(self._name, relative_path)
+
+
+class GemsOutput(Output):
+    """Output of a Gems simulation. Not implemented yet."""

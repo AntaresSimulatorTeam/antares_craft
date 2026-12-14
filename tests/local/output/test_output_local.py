@@ -28,6 +28,7 @@ from antares.craft.model.output import (
     MCAllLinksDataType,
     MCIndAreasDataType,
     MCIndLinksDataType,
+    AntaresOutput,
     Output,
 )
 from antares.craft.service.local_services.factory import create_local_services
@@ -345,7 +346,7 @@ def setup_output(tmp_path: Path, output_id: str) -> Output:
     with zipfile.ZipFile(zip_path, "r") as zf:
         zf.extractall(extract_path)
 
-    output = Output(output_id, False, output_service)
+    output = AntaresOutput(output_id, False, output_service)
 
     return output
 

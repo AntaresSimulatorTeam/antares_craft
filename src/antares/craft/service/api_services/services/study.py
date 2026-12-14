@@ -35,7 +35,7 @@ from antares.craft.model.area import Area
 from antares.craft.model.binding_constraint import (
     BindingConstraint,
 )
-from antares.craft.model.output import Output
+from antares.craft.model.output import AntaresOutput, GemsOutput, Output
 from antares.craft.service.api_services.models.scenario_builder import ScenarioBuilderAPI
 from antares.craft.service.api_services.utils import wait_task_completion
 from antares.craft.service.base_services import BaseOutputService, BaseStudyService
@@ -100,7 +100,8 @@ class StudyApiService(BaseStudyService):
             response = self._wrapper.get(url)
             outputs_json_list = response.json()
             for otp in outputs_json_list:
-                output = Output(output_service=self.output_service, name=otp["name"], archived=otp["archived"])
+                output_class = GemsOutput if str(otp.get("output_type", "")).lower() == "gems" else AntaresOutput
+                output = output_class(output_service=self.output_service, name=otp["name"], archived=otp["archived"])
                 all_outputs[output.name] = output
             return all_outputs
         except APIError as e:
