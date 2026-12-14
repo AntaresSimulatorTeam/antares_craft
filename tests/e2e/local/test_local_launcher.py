@@ -37,7 +37,6 @@ from antares.craft import (
     LinkStyle,
     LinkUi,
     Occurrence,
-    Output,
     RenewableClusterProperties,
     STStorageAdditionalConstraint,
     STStorageGroup,
@@ -55,6 +54,7 @@ from antares.craft.exceptions.exceptions import (
     OutputRawFileContentRetrievalError,
 )
 from antares.craft.model.commons import STUDY_VERSION_8_8, STUDY_VERSION_9_3
+from antares.craft.model.output import AntaresOutput
 from antares.craft.model.simulation import AntaresSimulationParametersLocal, JobStatus
 from antares.study.version import StudyVersion
 
@@ -129,7 +129,7 @@ def _set_up_real_case_study(path: Path, version: StudyVersion) -> Study:
     return study
 
 
-def _run_simulation(study_version: StudyVersion, tmp_path: Path) -> Output:
+def _run_simulation(study_version: StudyVersion, tmp_path: Path) -> AntaresOutput:
     solver_path = find_executable_path(study_version)
     study = _set_up_real_case_study(tmp_path, study_version)
 
@@ -140,7 +140,7 @@ def _run_simulation(study_version: StudyVersion, tmp_path: Path) -> Output:
     assert job.status == JobStatus.SUCCESS
 
     output = next(iter(study.get_outputs().values()))
-    return output
+    return output.as_antares_output()
 
 
 class TestLocalLauncher:
@@ -287,7 +287,7 @@ class TestLocalLauncher:
         study.wait_job_completion(job)
         assert job.status == JobStatus.SUCCESS
 
-        output = next(iter(study.get_outputs().values()))
+        output = next(iter(study.get_outputs().values())).as_antares_output()
 
         # Check the ts-numbers
         default_values = {1: 1, 2: 1, 3: 1}
@@ -314,7 +314,7 @@ class TestLocalLauncher:
         study.wait_job_completion(job)
         assert job.status == JobStatus.SUCCESS
 
-        output = next(iter(study.get_outputs().values()))
+        output = next(iter(study.get_outputs().values())).as_antares_output()
         with pytest.raises(OutputDataRetrievalError, match="The `ts-numbers` folder does not exist"):
             output.get_solar_ts_numbers("fr")
 

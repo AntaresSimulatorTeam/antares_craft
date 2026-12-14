@@ -35,7 +35,9 @@ from antares.craft.model.link import (
     TransmissionCapacities,
 )
 from antares.craft.model.output import (
+    AntaresOutput,
     Frequency,
+    GemsOutput,
     MCAllAreasDataType,
     MCAllLinksDataType,
     MCIndAreasDataType,
@@ -239,4 +241,6 @@ __all__ = [
     "STStorageAdditionalConstraint",
     "STStorageAdditionalConstraintUpdate",
     "Output",
+    "AntaresOutput",
+    "GemsOutput",
 ]

@@ -161,6 +161,7 @@ def handle_version_9_3_part(api_config: APIconf) -> None:
 
     # Check the `ts-numbers` files
     output = next(iter(study.get_outputs().values()))
+    output = output.as_antares_output()
 
     # Modified ts-numbers
     assert output.get_link_ts_numbers("be", "fr")[1] == 3  # Only year we've set
