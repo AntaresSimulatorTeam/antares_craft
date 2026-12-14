@@ -9,6 +9,7 @@
 # SPDX-License-Identifier: MPL-2.0
 #
 # This file is part of the Antares project.
+from abc import abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
@@ -17,7 +18,9 @@ from typing import Optional
 
 import pandas as pd
 
-from antares.craft.exceptions.exceptions import OutputDataRetrievalError
+from typing_extensions import override
+
+from antares.craft.exceptions.exceptions import OutputDataRetrievalError, OutputDowncastingError
 from antares.craft.service.base_services import BaseOutputService
 
 
@@ -368,6 +371,46 @@ class Output:
         """Whether the output is archived."""
         return self._archived
 
+    def get_xpansion_result(self) -> XpansionResult:
+        """Get xpansion result.
+
+        Returns:
+            Xpansion results.
+        """
+        return self._output_service.get_xpansion_result(self.name)
+
+    def get_xpansion_sensitivity_result(self) -> XpansionSensitivityResult:
+        """Get xpansion sensitivity results.
+
+        Returns:
+            Xpansion sensitivity results.
+        """
+        return self._output_service.get_xpansion_sensitivity_result(self.name)
+
+    def get_raw_file_content(self, relative_path: str | Path) -> bytes:
+        """Get the raw content of a file at the given path relative to the output directory.
+
+        Returns:
+            The raw content of the file as bytes.
+        """
+        if isinstance(relative_path, str):
+            relative_path = Path(relative_path)
+        return self._output_service.get_raw_file_content(self._name, relative_path)
+
+    @abstractmethod
+    def as_gems_output(self) -> "GemsOutput":
+        raise NotImplementedError()
+
+    @abstractmethod
+    def as_antares_output(self) -> "AntaresOutput":
+        raise NotImplementedError()
+
+
+class AntaresOutput(Output):
+    """
+    Outputs in a Antares format, with mc-ind and mc-all folders.
+    """
+
     def get_mc_all_area(self, frequency: Frequency, data_type: MCAllAreasDataType, area: str) -> pd.DataFrame:
         """Get synthetic output data from a simulation for a specific area.
 
@@ -705,22 +748,6 @@ class Output:
 
         return self._output_service.aggregate_values(self.name, aggregation_entry, "links", "all")
 
-    def get_xpansion_result(self) -> XpansionResult:
-        """Get xpansion result.
-
-        Returns:
-            Xpansion results.
-        """
-        return self._output_service.get_xpansion_result(self.name)
-
-    def get_xpansion_sensitivity_result(self) -> XpansionSensitivityResult:
-        """Get xpansion sensitivity results.
-
-        Returns:
-            Xpansion sensitivity results.
-        """
-        return self._output_service.get_xpansion_sensitivity_result(self.name)
-
     def get_solar_ts_numbers(self, area_id: str) -> dict[int, int]:
         """Get solar time series numbers.
 
@@ -797,12 +824,24 @@ class Output:
             area_id, st_storage_id, constraint_id, self._name
         )
 
-    def get_raw_file_content(self, relative_path: str | Path) -> bytes:
-        """Get the raw content of a file at the given path relative to the output directory.
+    @override
+    def as_gems_output(self) -> "GemsOutput":
+        raise OutputDowncastingError(self._name, self.__class__.__name__)
 
-        Returns:
-            The raw content of the file as bytes.
-        """
-        if isinstance(relative_path, str):
-            relative_path = Path(relative_path)
-        return self._output_service.get_raw_file_content(self._name, relative_path)
+    @override
+    def as_antares_output(self) -> "AntaresOutput":
+        return self
+
+
+class GemsOutput(Output):
+    """
+    Output in the GEMS format, with view config and business views
+    """
+
+    @override
+    def as_gems_output(self) -> "GemsOutput":
+        return self
+
+    @override
+    def as_antares_output(self) -> "AntaresOutput":
+        raise OutputDowncastingError(self.name, self.__class__.__name__)

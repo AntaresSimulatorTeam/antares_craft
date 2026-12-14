@@ -23,12 +23,12 @@ from antares.craft import LocalConfiguration, Study
 from antares.craft.exceptions.exceptions import OutputDataRetrievalError
 from antares.craft.model.commons import STUDY_VERSION_8_8
 from antares.craft.model.output import (
+    AntaresOutput,
     Frequency,
     MCAllAreasDataType,
     MCAllLinksDataType,
     MCIndAreasDataType,
     MCIndLinksDataType,
-    Output,
 )
 from antares.craft.service.local_services.factory import create_local_services
 from antares.craft.service.output_matrix_parsing import read_output_matrix
@@ -333,7 +333,7 @@ LINKS_REQUESTS__IND = [
 ]
 
 
-def setup_output(tmp_path: Path, output_id: str) -> Output:
+def setup_output(tmp_path: Path, output_id: str) -> AntaresOutput:
     study_name = "studyTest"
     config = LocalConfiguration(tmp_path, study_name)
     services = create_local_services(config, study_name, STUDY_VERSION_8_8)
@@ -345,7 +345,7 @@ def setup_output(tmp_path: Path, output_id: str) -> Output:
     with zipfile.ZipFile(zip_path, "r") as zf:
         zf.extractall(extract_path)
 
-    output = Output(output_id, False, output_service)
+    output = AntaresOutput(output_id, False, output_service)
 
     return output
 
