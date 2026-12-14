@@ -100,7 +100,7 @@ class StudyApiService(BaseStudyService):
             response = self._wrapper.get(url)
             outputs_json_list = response.json()
             for otp in outputs_json_list:
-                output_class = GemsOutput if otp["output_type"] == "GEMS_VIEWS" else AntaresOutput
+                output_class = GemsOutput if otp["outputType"] == "GEMS_VIEWS" else AntaresOutput
                 output = output_class(output_service=self.output_service, name=otp["name"], archived=otp["archived"])
                 all_outputs[output.name] = output
             return all_outputs
