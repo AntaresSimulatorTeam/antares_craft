@@ -9,6 +9,7 @@
 # SPDX-License-Identifier: MPL-2.0
 #
 # This file is part of the Antares project.
+
 import pytest
 
 from datetime import datetime
@@ -93,6 +94,10 @@ def get_xpansion_input_path() -> Path:
 
 def get_xpansion_output_path() -> Path:
     return Path(__file__).parent / "assets" / "expansion_out.zip"
+
+
+def get_gems_output_path() -> Path:
+    return Path(__file__).parent / "assets" / "gems_output.zip"
 
 
 def get_xpansion_expected_output() -> XpansionResult:
