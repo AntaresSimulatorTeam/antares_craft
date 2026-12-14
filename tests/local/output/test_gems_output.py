@@ -21,13 +21,6 @@ from antares.craft.service.local_services.factory import create_local_services, 
 from tests.conftest import get_gems_output_path
 
 
-def _read_outputs(tmp_path: Path) -> dict:  # type: ignore[type-arg]
-    study_name = "studyTest"
-    config = LocalConfiguration(tmp_path, study_name)
-    services = create_local_services(config, study_name, STUDY_VERSION_8_8)
-    return services.study_service.read_outputs()
-
-
 class TestGemsOutput:
     def test_unarchived_output(self, local_study: Study) -> None:
         study_path = Path(local_study.path)
