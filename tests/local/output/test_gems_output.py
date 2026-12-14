@@ -14,10 +14,9 @@ import zipfile
 
 from pathlib import Path
 
-from antares.craft import LocalConfiguration, Study
-from antares.craft.model.commons import STUDY_VERSION_8_8
+from antares.craft import Study
 from antares.craft.model.output import GemsOutput
-from antares.craft.service.local_services.factory import create_local_services, read_study_local
+from antares.craft.service.local_services.factory import read_study_local
 from tests.conftest import get_gems_output_path
 
 
