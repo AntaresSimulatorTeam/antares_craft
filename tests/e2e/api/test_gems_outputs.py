@@ -431,4 +431,4 @@ def handle_gems_outputs_part(api_config: APIconf, tmp_path: Path) -> None:
     # Archived output
     gems_output = _import_study_with_output(api_config, tmp_path / "archived", archived_output=True)
     assert isinstance(gems_output, GemsOutput)
-    assert gems_output.get_views() == []  # as the output is archived
+    assert gems_output.get_views() == []  # as the output is archived we cannot materialize any views
