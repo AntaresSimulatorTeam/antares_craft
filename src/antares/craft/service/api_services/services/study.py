@@ -201,8 +201,14 @@ class StudyApiService(BaseStudyService):
         try:
             task_id = self._wrapper.post(materialize_url).json()
         except APIError as e:
-            # todo: We need to handle the HTTP 417 return here
-            raise e
+            # The output is probably already materialized, in which case the server returns an HTTP 417
+            # If so, we try to call the GET endpoint to get the response we want.
+            try:
+                response = self._wrapper.get(gems_views_url)
+                return parse_gems_taxonomy_views_api(response.json())
+            except APIError:
+                # Means there was a real error in the first place, we re-raise it as a GemsOutputMaterializationError
+                raise GemsOutputMaterializationError(self.study_id, output_name, e.message) from e
         try:
             wait_task_completion(self._base_url, self._wrapper, task_id, repeat_interval=1, time_out=60)
             response = self._wrapper.get(gems_views_url)
