@@ -29,7 +29,7 @@ from antares.craft.exceptions.exceptions import (
     OutputNotFound,
     OutputSubFolderNotFound,
 )
-from antares.craft.model.output import (
+from antares.craft.model.output.antares_output import (
     Frequency,
     MCAllAreasDataType,
     MCAllLinksDataType,

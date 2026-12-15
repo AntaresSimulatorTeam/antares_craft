@@ -16,3 +16,4 @@ pyarrow-stubs~=20.0.0
 requests-mock~=1.12.1
 click~=8.1.7
 checksumdir~=1.2.0
+types-PyYAML~=6.0.12

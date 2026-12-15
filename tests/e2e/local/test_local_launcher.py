@@ -54,7 +54,7 @@ from antares.craft.exceptions.exceptions import (
     OutputRawFileContentRetrievalError,
 )
 from antares.craft.model.commons import STUDY_VERSION_8_8, STUDY_VERSION_9_3
-from antares.craft.model.output import AntaresOutput
+from antares.craft.model.output.antares_output import AntaresOutput
 from antares.craft.model.simulation import AntaresSimulationParametersLocal, JobStatus
 from antares.study.version import StudyVersion
 

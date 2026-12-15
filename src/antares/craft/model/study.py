@@ -44,7 +44,7 @@ from antares.craft.model.binding_constraint import (
 from antares.craft.model.commons import STUDY_VERSION_8_8, STUDY_VERSION_9_2, STUDY_VERSION_9_3, STUDY_VERSION_10_2
 from antares.craft.model.district import District, DistrictProperties
 from antares.craft.model.link import Link, LinkProperties, LinkPropertiesUpdate, LinkUi
-from antares.craft.model.output import Output
+from antares.craft.model.output.output import Output
 from antares.craft.model.renewable import RenewableCluster, RenewableClusterPropertiesUpdate
 from antares.craft.model.settings.study_settings import StudySettings, StudySettingsUpdate
 from antares.craft.model.simulation import AntaresSimulationParameters, Job, XpansionSimulationParameters
@@ -473,17 +473,13 @@ class Study:
         We're not just replacing existing outputs by new ones as this method is also used outside the factory.
         Instead, we're updating the current ones with new values to avoid any user issue.
         """
-        outputs = self._study_service.read_outputs()
+        outputs = self._study_service.read_outputs(self._outputs)
 
         # Updates in memory objects rather than replacing them
         existing_ids = set()
         for output_name, output in outputs.items():
             existing_ids.add(output_name)
-            if output_name not in self._outputs:
-                self._outputs[output_name] = output
-            else:
-                current_output = self._outputs[output_name]
-                current_output._archived = output.archived
+            self._outputs[output_name] = output
 
         # Deletes objects stored in memory but do not exist anymore
         for output_name in list(self._outputs.keys()):

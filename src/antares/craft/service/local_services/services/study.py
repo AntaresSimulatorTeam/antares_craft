@@ -29,10 +29,14 @@ from antares.craft.model.area import Area
 from antares.craft.model.binding_constraint import (
     BindingConstraint,
 )
-from antares.craft.model.output import AntaresOutput, GemsOutput, Output
+from antares.craft.model.output.antares_output import AntaresOutput
+from antares.craft.model.output.gems_output import GemsOutput
+from antares.craft.model.output.output import Output
 from antares.craft.model.thermal import LocalTSGenerationBehavior
 from antares.craft.service.base_services import BaseOutputService, BaseStudyService
 from antares.craft.service.local_services.models.scenario_builder import ScenarioBuilderLocal
+from antares.craft.service.local_services.services.output.gems.common import GEMS_VIEWS_DIR
+from antares.craft.service.local_services.services.output.gems.views_materialization import extract_gems_views
 from antares.craft.service.local_services.services.utils import (
     _read_scenario_builder,
     remove_object_from_scenario_builder,
@@ -46,9 +50,6 @@ from antares.tsgen.ts_generator import OutageGenerationParameters, ThermalCluste
 
 if TYPE_CHECKING:
     from antares.craft.model.study import Study
-
-
-GEMS_VIEWS_DIR = "views"
 
 
 def _get_output_class(output_path: Path, archived: bool) -> Type[Output]:
@@ -200,14 +201,30 @@ class StudyLocalService(BaseStudyService):
         raise ValueError("The variant creation should only be used for API studies not for local ones")
 
     @override
-    def read_outputs(self) -> dict[str, Output]:
+    def read_outputs(self, current_outputs: dict[str, Output]) -> dict[str, Output]:
         outputs: dict[str, Output] = {}
         if self._output_path.exists():
             for folder in self._output_path.iterdir():
                 output_name = folder.name
                 archived = True if output_name.endswith(".zip") else False
                 output_class = _get_output_class(folder, archived)
-                output = output_class(name=output_name, archived=archived, output_service=self.output_service)
+
+                output: Output
+                if output_class == AntaresOutput:
+                    output = AntaresOutput(output_service=self.output_service, name=output_name, archived=archived)
+                else:
+                    views = []
+                    if not archived:
+                        existing_output = current_outputs.get(output_name)
+                        is_new = existing_output is None
+                        was_unarchived = existing_output is not None and existing_output.archived
+                        if is_new or was_unarchived:
+                            # Views must be "materialized" so they can be fetched later
+                            views = extract_gems_views(folder)
+                    output = GemsOutput(
+                        output_service=self.output_service, name=output_name, archived=archived, views=views
+                    )
+
                 outputs[output.name] = output
         return outputs
 

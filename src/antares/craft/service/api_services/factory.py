@@ -36,7 +36,7 @@ from antares.craft.model.binding_constraint import BindingConstraint, Constraint
 from antares.craft.model.district import District
 from antares.craft.model.hydro import Hydro
 from antares.craft.model.link import Link
-from antares.craft.model.output import Output
+from antares.craft.model.output.output import Output
 from antares.craft.model.renewable import RenewableCluster
 from antares.craft.model.settings.study_settings import StudySettings
 from antares.craft.model.st_storage import STStorage
@@ -235,7 +235,7 @@ def read_study_api(api_config: APIconf, study_id: str) -> Study:
 
 def read_outputs_api(api_config: APIconf, study_id: str) -> dict[str, Output]:
     services = create_api_services(api_config, study_id)
-    return services.study_service.read_outputs()
+    return services.study_service.read_outputs({})
 
 
 def _read_districts(body: dict[str, Any], study_id: str, service: BaseDistrictService) -> dict[str, District]:

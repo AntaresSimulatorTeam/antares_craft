@@ -14,9 +14,7 @@ import zipfile
 from pathlib import Path
 
 from antares.craft import Study
-from antares.craft.model.output import (
-    Output,
-)
+from antares.craft.model.output.output import Output
 from antares.craft.service.local_services.factory import read_study_local
 from tests.conftest import (
     get_xpansion_expected_output,

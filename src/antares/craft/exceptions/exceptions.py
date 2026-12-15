@@ -743,3 +743,28 @@ class OutputDowncastingError(Exception):
     def __init__(self, output_id: str, class_name: str) -> None:
         msg = f"Could not downcast output '{output_id}' to class '{class_name}'"
         super().__init__(msg)
+
+
+class GemsOutputMaterializationError(Exception):
+    def __init__(self, study_id: str, output_id: str, message: str) -> None:
+        msg = f"Could not materialize gems output for study '{study_id}', output '{output_id}', due to: {message}"
+        super().__init__(msg)
+
+
+class InvalidGemsViewData(Exception):
+    """
+    Exception raised when a GEMS view file is unreadable or invalid.
+    """
+
+    def __init__(self, file_name: str, reason: str) -> None:
+        message = f"Invalid GEMS view file '{file_name}': {reason}"
+        super().__init__(message)
+
+
+class GemsViewMatrixNotFound(Exception):
+    """
+    Exception raised when a GEMS view has no such aggregation pattern, location or file.
+    """
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)

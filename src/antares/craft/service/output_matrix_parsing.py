@@ -21,7 +21,7 @@ import polars as pl
 
 from polars.exceptions import ComputeError
 
-from antares.craft.model.output import Frequency
+from antares.craft.model.output.antares_output import Frequency
 
 SingleOutputHeaders: TypeAlias = list[str]
 MultipleOutputHeaders: TypeAlias = list[list[str]]

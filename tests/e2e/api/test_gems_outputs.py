@@ -14,12 +14,17 @@ import zipfile
 
 from pathlib import Path
 
-from antares.craft import APIconf, create_study_local, import_study_api
-from antares.craft.model.output import GemsOutput
-from tests.conftest import get_gems_output_path
+from antares.craft import APIconf, create_study_local, import_study_api, read_outputs_api, read_study_api
+from antares.craft.model.output.gems_output import (
+    GemsOutput,
+)
+from tests.conftest import get_expected_gems_views, get_gems_output_path
 
 
-def _import_study_with_output(api_config: APIconf, tmp_path: Path, archived_output: bool) -> GemsOutput:
+def _import_study_with_output(api_config: APIconf, tmp_path: Path, archived_output: bool) -> tuple[GemsOutput, str]:
+    """
+    Returns the GEMS output and the imported study id.
+    """
     study = create_study_local("TestStudy", "10.2", tmp_path)
     output_dir = Path(study.path) / "output" / "20250724-1040eco"
     if archived_output:
@@ -36,14 +41,30 @@ def _import_study_with_output(api_config: APIconf, tmp_path: Path, archived_outp
     assert len(outputs) == 1
     output = next(iter(outputs.values()))
     assert output.archived is archived_output
-    return output.as_gems_output()
+    return output.as_gems_output(), imported_study.service.study_id
 
 
 def handle_gems_outputs_part(api_config: APIconf, tmp_path: Path) -> None:
     # Unarchived output
-    gems_output = _import_study_with_output(api_config, tmp_path / "unarchived", archived_output=False)
+    gems_output, study_id = _import_study_with_output(api_config, tmp_path / "unarchived", archived_output=False)
     assert isinstance(gems_output, GemsOutput)
+    views = gems_output.get_views()
+    assert len(views) == 2  # as the output is not archived we materialized it
+    assert views == get_expected_gems_views()
+
+    # Ensures reading the same study once again does not raise during materialization but still collect them.
+    study = read_study_api(api_config, study_id)
+    output = next(iter(study.get_outputs().values()))
+    views = output.as_gems_output().get_views()
+    assert len(views) == 2
+
+    # Same test for the `read_outputs_api` method
+    outputs = read_outputs_api(api_config, study_id)
+    output = next(iter(outputs.values()))
+    views = output.as_gems_output().get_views()
+    assert len(views) == 2
 
     # Archived output
-    gems_output = _import_study_with_output(api_config, tmp_path / "archived", archived_output=True)
+    gems_output, _ = _import_study_with_output(api_config, tmp_path / "archived", archived_output=True)
     assert isinstance(gems_output, GemsOutput)
+    assert gems_output.get_views() == []  # as the output is archived we cannot materialize any views

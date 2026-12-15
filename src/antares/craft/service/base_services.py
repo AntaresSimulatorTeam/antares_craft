@@ -47,13 +47,8 @@ if TYPE_CHECKING:
     from antares.craft.model.district import District, DistrictProperties, DistrictPropertiesUpdate
     from antares.craft.model.hydro import HydroAllocation, HydroPropertiesUpdate, InflowStructure, InflowStructureUpdate
     from antares.craft.model.link import Link, LinkProperties, LinkPropertiesUpdate, LinkUi, LinkUiUpdate
-    from antares.craft.model.output import (
-        AggregationEntry,
-        Frequency,
-        Output,
-        XpansionResult,
-        XpansionSensitivityResult,
-    )
+    from antares.craft.model.output.antares_output import AggregationEntry, Frequency
+    from antares.craft.model.output.output import Output, XpansionResult, XpansionSensitivityResult
     from antares.craft.model.renewable import (
         RenewableCluster,
         RenewableClusterProperties,
@@ -629,7 +624,7 @@ class BaseStudyService(ABC):
         pass
 
     @abstractmethod
-    def read_outputs(self) -> dict[str, "Output"]:
+    def read_outputs(self, current_outputs: dict[str, "Output"]) -> dict[str, "Output"]:
         """
         Gets the output list of a study
 
