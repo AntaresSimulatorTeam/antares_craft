@@ -10,7 +10,7 @@
 #
 # This file is part of the Antares project.
 from dataclasses import dataclass
-from enum import StrEnum
+from enum import Enum
 from typing import TYPE_CHECKING
 
 from typing_extensions import override
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from antares.craft.model.output.antares_output import AntaresOutput
 
 
-class GemsTimeGranularity(StrEnum):
+class GemsTimeGranularity(Enum):
     HOUR = "hour"
     DAY = "day"
     WEEK = "week"
