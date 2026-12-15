@@ -44,7 +44,7 @@ from antares.craft.model.binding_constraint import (
 from antares.craft.model.commons import STUDY_VERSION_8_8, STUDY_VERSION_9_2, STUDY_VERSION_9_3, STUDY_VERSION_10_2
 from antares.craft.model.district import District, DistrictProperties
 from antares.craft.model.link import Link, LinkProperties, LinkPropertiesUpdate, LinkUi
-from antares.craft.model.output import Output
+from antares.craft.model.output.output import Output
 from antares.craft.model.renewable import RenewableCluster, RenewableClusterPropertiesUpdate
 from antares.craft.model.settings.study_settings import StudySettings, StudySettingsUpdate
 from antares.craft.model.simulation import AntaresSimulationParameters, Job, XpansionSimulationParameters
@@ -473,7 +473,7 @@ class Study:
         We're not just replacing existing outputs by new ones as this method is also used outside the factory.
         Instead, we're updating the current ones with new values to avoid any user issue.
         """
-        outputs = self._study_service.read_outputs()
+        outputs = self._study_service.read_outputs(self._outputs)
 
         # Updates in memory objects rather than replacing them
         existing_ids = set()

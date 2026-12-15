@@ -22,7 +22,7 @@ import pandas as pd
 from antares.craft import LocalConfiguration, Study
 from antares.craft.exceptions.exceptions import OutputDataRetrievalError
 from antares.craft.model.commons import STUDY_VERSION_8_8
-from antares.craft.model.output import (
+from antares.craft.model.output.antares_output import (
     AntaresOutput,
     Frequency,
     MCAllAreasDataType,

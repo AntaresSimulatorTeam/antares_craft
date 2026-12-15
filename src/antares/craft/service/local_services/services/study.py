@@ -29,7 +29,9 @@ from antares.craft.model.area import Area
 from antares.craft.model.binding_constraint import (
     BindingConstraint,
 )
-from antares.craft.model.output import AntaresOutput, GemsOutput, Output
+from antares.craft.model.output.antares_output import AntaresOutput
+from antares.craft.model.output.gems_output import GemsOutput
+from antares.craft.model.output.output import Output
 from antares.craft.model.thermal import LocalTSGenerationBehavior
 from antares.craft.service.base_services import BaseOutputService, BaseStudyService
 from antares.craft.service.local_services.models.scenario_builder import ScenarioBuilderLocal
@@ -200,7 +202,7 @@ class StudyLocalService(BaseStudyService):
         raise ValueError("The variant creation should only be used for API studies not for local ones")
 
     @override
-    def read_outputs(self) -> dict[str, Output]:
+    def read_outputs(self, current_outputs: dict[str, Output]) -> dict[str, Output]:
         outputs: dict[str, Output] = {}
         if self._output_path.exists():
             for folder in self._output_path.iterdir():

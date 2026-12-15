@@ -15,7 +15,7 @@ import zipfile
 from pathlib import Path
 
 from antares.craft import APIconf, create_study_local, import_study_api
-from antares.craft.model.output import GemsOutput
+from antares.craft.model.output.gems_output import GemsOutput
 from tests.conftest import get_gems_output_path
 
 

@@ -16,7 +16,7 @@ from datetime import datetime
 from pathlib import Path
 
 from antares.craft import ThematicTrimmingParameters
-from antares.craft.model.output import (
+from antares.craft.model.output.output import (
     XpansionOutputAntares,
     XpansionOutputCandidate,
     XpansionOutputCandidateInvest,

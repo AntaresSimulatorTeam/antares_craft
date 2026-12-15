@@ -13,7 +13,7 @@
 
 from datetime import datetime
 
-from antares.craft.model.output import (
+from antares.craft.model.output.output import (
     XpansionOutputAntares,
     XpansionOutputCandidate,
     XpansionOutputCandidateInvest,

@@ -19,7 +19,7 @@ from antares.craft.config.local_configuration import LocalConfiguration
 from antares.craft.model.area import Area
 from antares.craft.model.commons import STUDY_VERSION_9_2
 from antares.craft.model.link import Link
-from antares.craft.model.output import Output
+from antares.craft.model.output.output import Output
 from antares.craft.model.renewable import RenewableCluster
 from antares.craft.model.settings.study_settings import StudySettings
 from antares.craft.model.st_storage import STStorage
@@ -225,7 +225,7 @@ def read_outputs_local(study_directory: Path | str) -> dict[str, Output]:
         study_directory = Path(study_directory)
 
     services, _, _ = _build_local_services_and_metadata(study_directory)
-    return services.study_service.read_outputs()
+    return services.study_service.read_outputs({})
 
 
 def _read_xpansion_configuration(xpansion_service: XpansionLocalService) -> XpansionConfiguration | None:

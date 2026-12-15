@@ -27,7 +27,8 @@ from antares.craft.exceptions.exceptions import (
     TsNumbersOutputParsingError,
     XpansionOutputParsingError,
 )
-from antares.craft.model.output import AggregationEntry, Frequency, XpansionResult, XpansionSensitivityResult
+from antares.craft.model.output.antares_output import AggregationEntry, Frequency
+from antares.craft.model.output.output import XpansionResult, XpansionSensitivityResult
 from antares.craft.service.base_services import BaseOutputService
 from antares.craft.service.output_matrix_parsing import read_output_matrix
 from antares.craft.service.utils import read_ts_numbers_file

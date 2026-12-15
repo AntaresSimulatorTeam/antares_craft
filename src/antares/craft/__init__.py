@@ -34,16 +34,16 @@ from antares.craft.model.link import (
     LinkUiUpdate,
     TransmissionCapacities,
 )
-from antares.craft.model.output import (
+from antares.craft.model.output.antares_output import (
     AntaresOutput,
     Frequency,
-    GemsOutput,
     MCAllAreasDataType,
     MCAllLinksDataType,
     MCIndAreasDataType,
     MCIndLinksDataType,
-    Output,
 )
+from antares.craft.model.output.gems_output import GemsOutput
+from antares.craft.model.output.output import Output
 from antares.craft.model.renewable import (
     RenewableClusterGroup,
     RenewableClusterProperties,

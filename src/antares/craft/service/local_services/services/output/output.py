@@ -21,7 +21,8 @@ from antares.craft.exceptions.exceptions import (
     OutputRawFileContentRetrievalError,
     XpansionOutputParsingError,
 )
-from antares.craft.model.output import AggregationEntry, Frequency, XpansionResult, XpansionSensitivityResult
+from antares.craft.model.output.antares_output import AggregationEntry, Frequency
+from antares.craft.model.output.output import XpansionResult, XpansionSensitivityResult
 from antares.craft.service.base_services import BaseOutputService
 from antares.craft.service.local_services.services.output.output_aggregation import AggregatorManager, export_df_chunks
 from antares.craft.service.output_matrix_parsing import read_output_matrix
