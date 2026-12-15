@@ -479,11 +479,7 @@ class Study:
         existing_ids = set()
         for output_name, output in outputs.items():
             existing_ids.add(output_name)
-            if output_name not in self._outputs:
-                self._outputs[output_name] = output
-            else:
-                current_output = self._outputs[output_name]
-                current_output._archived = output.archived
+            self._outputs[output_name] = output
 
         # Deletes objects stored in memory but do not exist anymore
         for output_name in list(self._outputs.keys()):

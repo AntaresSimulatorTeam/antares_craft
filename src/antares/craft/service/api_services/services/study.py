@@ -213,5 +213,5 @@ class StudyApiService(BaseStudyService):
             wait_task_completion(self._base_url, self._wrapper, task_id, repeat_interval=1, time_out=60)
             response = self._wrapper.get(gems_views_url)
             return parse_gems_taxonomy_views_api(response.json())
-        except APIError as e:
+        except (APIError, TaskFailedError, TaskTimeOutError) as e:
             raise GemsOutputMaterializationError(self.study_id, output_name, e.message) from e
