@@ -20,6 +20,7 @@ from antares.craft.api_conf.request_wrapper import RequestWrapper
 from antares.craft.exceptions.exceptions import (
     APIError,
     BindingConstraintDeletionError,
+    GemsOutputMaterializationError,
     OutputDeletionError,
     OutputsRetrievalError,
     ScenarioBuilderEditionError,
@@ -36,7 +37,8 @@ from antares.craft.model.binding_constraint import (
     BindingConstraint,
 )
 from antares.craft.model.output.antares_output import AntaresOutput
-from antares.craft.model.output.gems_output import GemsOutput
+from antares.craft.model.output.gems_output import GemsOutput, GemsTaxonomyViews
+from antares.craft.service.api_services.models.gems_output import parse_gems_taxonomy_views_api
 from antares.craft.service.api_services.models.scenario_builder import ScenarioBuilderAPI
 from antares.craft.service.api_services.utils import wait_task_completion
 from antares.craft.service.base_services import BaseOutputService, BaseStudyService
@@ -102,19 +104,26 @@ class StudyApiService(BaseStudyService):
             outputs_json_list = response.json()
             for otp in outputs_json_list:
                 output_class = GemsOutput if otp["outputType"] == "GEMS_VIEWS" else AntaresOutput
-                output_name = otp["name"]
-                output_archived = otp["archived"]
+                otp_name = otp["name"]
+                otp_archived = otp["archived"]
 
-                if output_class == GemsOutput and not output_archived:
-                    existing_output = current_outputs.get(output_name)
-                    is_new = existing_output is None
-                    was_unarchived = existing_output is not None and existing_output.archived
-                    if is_new or was_unarchived:
-                        # Views must be "materialized" so they can be fetched later
-                        self._materialize_output(output_name)
+                output: Output
+                if output_class == AntaresOutput:
+                    output = AntaresOutput(output_service=self.output_service, name=otp_name, archived=otp_archived)
+                else:
+                    views = []
+                    if not otp_archived:
+                        existing_output = current_outputs.get(otp_name)
+                        is_new = existing_output is None
+                        was_unarchived = existing_output is not None and existing_output.archived
+                        if is_new or was_unarchived:
+                            # Views must be "materialized" so they can be fetched later
+                            views = self._materialize_output(otp_name)
+                    output = GemsOutput(
+                        output_service=self.output_service, name=otp_name, archived=otp_archived, views=views
+                    )
 
-                output = output_class(output_service=self.output_service, name=output_name, archived=output_archived)
-                all_outputs[output_name] = output
+                all_outputs[otp_name] = output
             return all_outputs
         except APIError as e:
             raise OutputsRetrievalError(self.study_id, e.message)
@@ -186,11 +195,17 @@ class StudyApiService(BaseStudyService):
         except APIError as e:
             raise ScenarioBuilderEditionError(self.study_id, e.message)
 
-    def _materialize_output(self, output_name: str) -> None:
-        url = f"{self._base_url}/studies/{self.study_id}/outputs/{output_name}/gems-views/materialize"
+    def _materialize_output(self, output_name: str) -> list[GemsTaxonomyViews]:
+        gems_views_url = f"{self._base_url}/studies/{self.study_id}/outputs/{output_name}/gems-views"
+        materialize_url = f"{gems_views_url}/materialize"
         try:
-            response = self._wrapper.post(url)
-            print(response)
+            task_id = self._wrapper.post(materialize_url).json()
         except APIError as e:
             # todo: We need to handle the HTTP 417 return here
             raise e
+        try:
+            wait_task_completion(self._base_url, self._wrapper, task_id, repeat_interval=1, time_out=60)
+            response = self._wrapper.get(gems_views_url)
+            return parse_gems_taxonomy_views_api(response.json())
+        except APIError as e:
+            raise GemsOutputMaterializationError(self.study_id, output_name, e.message) from e

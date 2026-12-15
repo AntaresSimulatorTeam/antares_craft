@@ -54,6 +54,9 @@ class TestWebClient:
         self, antares_web: AntaresWebDesktop, tmp_path: Path, default_thematic_trimming_88: ThematicTrimmingParameters
     ) -> None:
         api_config = APIconf(api_host=antares_web.url, token="", verify=False)
+
+        handle_gems_outputs_part(api_config, tmp_path)
+
         study = create_study_api("antares-craft-test", "880", api_config)
         # tests area creation with default values
         area_name = "FR"
@@ -980,8 +983,6 @@ class TestWebClient:
         ######################
         # Specific tests for Gems outputs
         ######################
-
-        handle_gems_outputs_part(api_config, tmp_path)
 
         ######################
         # Specific tests for different study versions

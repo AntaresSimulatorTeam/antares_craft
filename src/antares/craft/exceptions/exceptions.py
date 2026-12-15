@@ -743,3 +743,9 @@ class OutputDowncastingError(Exception):
     def __init__(self, output_id: str, class_name: str) -> None:
         msg = f"Could not downcast output '{output_id}' to class '{class_name}'"
         super().__init__(msg)
+
+
+class GemsOutputMaterializationError(Exception):
+    def __init__(self, study_id: str, output_id: str, message: str) -> None:
+        msg = f"Could not materialize gems output for study '{study_id}', output '{output_id}', due to: {message}"
+        super().__init__(msg)
