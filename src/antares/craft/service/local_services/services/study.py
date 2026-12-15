@@ -35,6 +35,7 @@ from antares.craft.model.output.output import Output
 from antares.craft.model.thermal import LocalTSGenerationBehavior
 from antares.craft.service.base_services import BaseOutputService, BaseStudyService
 from antares.craft.service.local_services.models.scenario_builder import ScenarioBuilderLocal
+from antares.craft.service.local_services.services.output.gems.common import GEMS_VIEWS_DIR
 from antares.craft.service.local_services.services.utils import (
     _read_scenario_builder,
     remove_object_from_scenario_builder,
@@ -48,9 +49,6 @@ from antares.tsgen.ts_generator import OutageGenerationParameters, ThermalCluste
 
 if TYPE_CHECKING:
     from antares.craft.model.study import Study
-
-
-GEMS_VIEWS_DIR = "views"
 
 
 def _get_output_class(output_path: Path, archived: bool) -> Type[Output]:
