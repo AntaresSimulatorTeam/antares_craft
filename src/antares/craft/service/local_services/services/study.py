@@ -36,6 +36,7 @@ from antares.craft.model.thermal import LocalTSGenerationBehavior
 from antares.craft.service.base_services import BaseOutputService, BaseStudyService
 from antares.craft.service.local_services.models.scenario_builder import ScenarioBuilderLocal
 from antares.craft.service.local_services.services.output.gems.common import GEMS_VIEWS_DIR
+from antares.craft.service.local_services.services.output.gems.views_materialization import extract_gems_views
 from antares.craft.service.local_services.services.utils import (
     _read_scenario_builder,
     remove_object_from_scenario_builder,
@@ -207,7 +208,23 @@ class StudyLocalService(BaseStudyService):
                 output_name = folder.name
                 archived = True if output_name.endswith(".zip") else False
                 output_class = _get_output_class(folder, archived)
-                output = output_class(name=output_name, archived=archived, output_service=self.output_service)
+
+                output: Output
+                if output_class == AntaresOutput:
+                    output = AntaresOutput(output_service=self.output_service, name=output_name, archived=archived)
+                else:
+                    views = []
+                    if not archived:
+                        existing_output = current_outputs.get(output_name)
+                        is_new = existing_output is None
+                        was_unarchived = existing_output is not None and existing_output.archived
+                        if is_new or was_unarchived:
+                            # Views must be "materialized" so they can be fetched later
+                            views = extract_gems_views(folder)
+                    output = GemsOutput(
+                        output_service=self.output_service, name=output_name, archived=archived, views=views
+                    )
+
                 outputs[output.name] = output
         return outputs
 
