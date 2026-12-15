@@ -103,12 +103,17 @@ class StudyApiService(BaseStudyService):
             for otp in outputs_json_list:
                 output_class = GemsOutput if otp["outputType"] == "GEMS_VIEWS" else AntaresOutput
                 output_name = otp["name"]
+                output_archived = otp["archived"]
 
-                if output_class == GemsOutput and output_name not in current_outputs:
-                    # We have to "materialize" the views to be able to fetch them later
-                    self._materialize_output(output_name)
+                if output_class == GemsOutput and not output_archived:
+                    existing_output = current_outputs.get(output_name)
+                    is_new = existing_output is None
+                    was_unarchived = existing_output is not None and existing_output.archived
+                    if is_new or was_unarchived:
+                        # Views must be "materialized" so they can be fetched later
+                        self._materialize_output(output_name)
 
-                output = output_class(output_service=self.output_service, name=output_name, archived=otp["archived"])
+                output = output_class(output_service=self.output_service, name=output_name, archived=output_archived)
                 all_outputs[output_name] = output
             return all_outputs
         except APIError as e:
