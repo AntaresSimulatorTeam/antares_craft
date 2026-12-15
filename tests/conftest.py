@@ -16,6 +16,14 @@ from datetime import datetime
 from pathlib import Path
 
 from antares.craft import ThematicTrimmingParameters
+from antares.craft.model.output.gems_output import (
+    GemsAggregationPattern,
+    GemsBreakdownProperties,
+    GemsMetricLocation,
+    GemsTaxonomyViews,
+    GemsTimeGranularity,
+    GemsViewLocations,
+)
 from antares.craft.model.output.output import (
     XpansionOutputAntares,
     XpansionOutputCandidate,
@@ -572,3 +580,380 @@ def get_xpansion_sensitivity_expected_output() -> XpansionSensitivityResult:
             objective=3295281252.030145, problem_type="capex", status=0, system_cost=132223047226.6064
         ),
     )
+
+
+def get_expected_gems_views() -> list[GemsTaxonomyViews]:
+    return [
+        GemsTaxonomyViews(
+            taxonomy="balance",
+            view_ids={
+                "view_area": GemsViewLocations(
+                    metrics_location=[
+                        GemsMetricLocation(
+                            id="area1_node",
+                            metric_ids={
+                                "AVL_DTG": [],
+                                "BALANCE": [],
+                                "CO2_EMIS": [],
+                                "DTG_BY_TECHNOLOGY": [
+                                    GemsBreakdownProperties(key="technology", values=["gas", "nuclear"])
+                                ],
+                                "DTG_MRG": [],
+                                "H_INFL": [],
+                                "H_LEV": [],
+                                "H_OVFL": [],
+                                "H_PUMP": [],
+                                "H_STOR": [],
+                                "LOAD": [],
+                                "LOLD": [],
+                                "LOLP": [],
+                                "MISC_NDG": [],
+                                "MRG_PRICE": [],
+                                "NH3_EMIS": [],
+                                "NMVOC_EMIS": [],
+                                "NODU": [],
+                                "NOX_EMIS": [],
+                                "NPCAP_HOURS": [],
+                                "NP_COST": [],
+                                "OP1_EMIS": [],
+                                "OP2_EMIS": [],
+                                "OP3_EMIS": [],
+                                "OP4_EMIS": [],
+                                "OP5_EMIS": [],
+                                "OP_COST": [],
+                                "OV_COST": [],
+                                "PM10_EMIS": [],
+                                "PM2_5_EMIS": [],
+                                "PM5_EMIS": [],
+                                "PSP": [],
+                                "RES_LOAD": [],
+                                "ROW_BAL": [],
+                                "SO2_EMIS": [],
+                                "SPIL_ENRG": [],
+                                "UNSP_ENRG": [],
+                            },
+                        ),
+                        GemsMetricLocation(
+                            id="area2_node",
+                            metric_ids={
+                                "AVL_DTG": [],
+                                "BALANCE": [],
+                                "CO2_EMIS": [],
+                                "DTG_BY_TECHNOLOGY": [
+                                    GemsBreakdownProperties(key="technology", values=["coal", "gas", "lignite", "oil"])
+                                ],
+                                "DTG_MRG": [],
+                                "H_INFL": [],
+                                "H_LEV": [],
+                                "H_OVFL": [],
+                                "H_PUMP": [],
+                                "H_STOR": [],
+                                "LOAD": [],
+                                "LOLD": [],
+                                "LOLP": [],
+                                "MRG_PRICE": [],
+                                "NH3_EMIS": [],
+                                "NMVOC_EMIS": [],
+                                "NODU": [],
+                                "NOX_EMIS": [],
+                                "NPCAP_HOURS": [],
+                                "NP_COST": [],
+                                "OP1_EMIS": [],
+                                "OP2_EMIS": [],
+                                "OP3_EMIS": [],
+                                "OP4_EMIS": [],
+                                "OP5_EMIS": [],
+                                "OP_COST": [],
+                                "OV_COST": [],
+                                "PM10_EMIS": [],
+                                "PM2_5_EMIS": [],
+                                "PM5_EMIS": [],
+                                "RES_GENERATION": [
+                                    GemsBreakdownProperties(key="technology", values=["run_of_river", "solar", "wind"])
+                                ],
+                                "RES_LOAD": [],
+                                "SO2_EMIS": [],
+                                "SPIL_ENRG": [],
+                                "UNSP_ENRG": [],
+                            },
+                        ),
+                        GemsMetricLocation(
+                            id="area3_node",
+                            metric_ids={
+                                "AVL_DTG": [],
+                                "BALANCE": [],
+                                "CO2_EMIS": [],
+                                "DTG_BY_TECHNOLOGY": [
+                                    GemsBreakdownProperties(key="technology", values=["gas", "nuclear", "oil"])
+                                ],
+                                "DTG_MRG": [],
+                                "H_INFL": [],
+                                "H_LEV": [],
+                                "H_OVFL": [],
+                                "H_PUMP": [],
+                                "H_STOR": [],
+                                "LOAD": [],
+                                "LOLD": [],
+                                "LOLP": [],
+                                "MRG_PRICE": [],
+                                "NH3_EMIS": [],
+                                "NMVOC_EMIS": [],
+                                "NODU": [],
+                                "NOX_EMIS": [],
+                                "NPCAP_HOURS": [],
+                                "NP_COST": [],
+                                "OP1_EMIS": [],
+                                "OP2_EMIS": [],
+                                "OP3_EMIS": [],
+                                "OP4_EMIS": [],
+                                "OP5_EMIS": [],
+                                "OP_COST": [],
+                                "OV_COST": [],
+                                "PM10_EMIS": [],
+                                "PM2_5_EMIS": [],
+                                "PM5_EMIS": [],
+                                "RES_LOAD": [],
+                                "SO2_EMIS": [],
+                                "SPIL_ENRG": [],
+                                "STS_INJECTION": [GemsBreakdownProperties(key="technology", values=["other1"])],
+                                "STS_LEVEL": [GemsBreakdownProperties(key="technology", values=["other1"])],
+                                "STS_WITHDRAWAL": [GemsBreakdownProperties(key="technology", values=["other1"])],
+                                "UNSP_ENRG": [],
+                            },
+                        ),
+                    ],
+                    aggregation_patterns=[
+                        GemsAggregationPattern(
+                            id="annual_all_scenario", scenario=True, time_granularity=GemsTimeGranularity.YEAR
+                        ),
+                        GemsAggregationPattern(
+                            id="hourly_per_scenario", scenario=False, time_granularity=GemsTimeGranularity.HOUR
+                        ),
+                    ],
+                ),
+                "view_storage": GemsViewLocations(
+                    metrics_location=[
+                        GemsMetricLocation(
+                            id="area3_node",
+                            metric_ids={
+                                "CASHFLOW": [
+                                    GemsBreakdownProperties(key="name", values=["area3_short_term_storage_st"])
+                                ],
+                                "LEVELS": [GemsBreakdownProperties(key="name", values=["area3_short_term_storage_st"])],
+                                "P_INJECTION": [
+                                    GemsBreakdownProperties(key="name", values=["area3_short_term_storage_st"])
+                                ],
+                                "P_WITHDRAWAL": [
+                                    GemsBreakdownProperties(key="name", values=["area3_short_term_storage_st"])
+                                ],
+                            },
+                        )
+                    ],
+                    aggregation_patterns=[
+                        GemsAggregationPattern(
+                            id="annual_all_scenario", scenario=True, time_granularity=GemsTimeGranularity.YEAR
+                        ),
+                        GemsAggregationPattern(
+                            id="hourly_per_scenario", scenario=False, time_granularity=GemsTimeGranularity.HOUR
+                        ),
+                    ],
+                ),
+                "view_thermal": GemsViewLocations(
+                    metrics_location=[
+                        GemsMetricLocation(
+                            id="area1_node",
+                            metric_ids={
+                                "GENERATION": [
+                                    GemsBreakdownProperties(
+                                        key="name", values=["area1_thermal_gas", "area1_thermal_nuclear"]
+                                    )
+                                ],
+                                "MIN_GEN": [
+                                    GemsBreakdownProperties(
+                                        key="name", values=["area1_thermal_gas", "area1_thermal_nuclear"]
+                                    )
+                                ],
+                                "NODU": [
+                                    GemsBreakdownProperties(
+                                        key="name", values=["area1_thermal_gas", "area1_thermal_nuclear"]
+                                    )
+                                ],
+                                "NP_COST": [
+                                    GemsBreakdownProperties(
+                                        key="name", values=["area1_thermal_gas", "area1_thermal_nuclear"]
+                                    )
+                                ],
+                                "PROFIT": [
+                                    GemsBreakdownProperties(
+                                        key="name", values=["area1_thermal_gas", "area1_thermal_nuclear"]
+                                    )
+                                ],
+                            },
+                        ),
+                        GemsMetricLocation(
+                            id="area2_node",
+                            metric_ids={
+                                "GENERATION": [
+                                    GemsBreakdownProperties(
+                                        key="name",
+                                        values=[
+                                            "area2_thermal_coal",
+                                            "area2_thermal_gas",
+                                            "area2_thermal_lignite",
+                                            "area2_thermal_oil",
+                                        ],
+                                    )
+                                ],
+                                "MIN_GEN": [
+                                    GemsBreakdownProperties(
+                                        key="name",
+                                        values=[
+                                            "area2_thermal_coal",
+                                            "area2_thermal_gas",
+                                            "area2_thermal_lignite",
+                                            "area2_thermal_oil",
+                                        ],
+                                    )
+                                ],
+                                "NODU": [
+                                    GemsBreakdownProperties(
+                                        key="name",
+                                        values=[
+                                            "area2_thermal_coal",
+                                            "area2_thermal_gas",
+                                            "area2_thermal_lignite",
+                                            "area2_thermal_oil",
+                                        ],
+                                    )
+                                ],
+                                "NP_COST": [
+                                    GemsBreakdownProperties(
+                                        key="name",
+                                        values=[
+                                            "area2_thermal_coal",
+                                            "area2_thermal_gas",
+                                            "area2_thermal_lignite",
+                                            "area2_thermal_oil",
+                                        ],
+                                    )
+                                ],
+                                "PROFIT": [
+                                    GemsBreakdownProperties(
+                                        key="name",
+                                        values=[
+                                            "area2_thermal_coal",
+                                            "area2_thermal_gas",
+                                            "area2_thermal_lignite",
+                                            "area2_thermal_oil",
+                                        ],
+                                    )
+                                ],
+                            },
+                        ),
+                        GemsMetricLocation(
+                            id="area3_node",
+                            metric_ids={
+                                "GENERATION": [
+                                    GemsBreakdownProperties(
+                                        key="name",
+                                        values=["area3_thermal_gas", "area3_thermal_nuclear", "area3_thermal_oil"],
+                                    )
+                                ],
+                                "MIN_GEN": [
+                                    GemsBreakdownProperties(
+                                        key="name",
+                                        values=["area3_thermal_gas", "area3_thermal_nuclear", "area3_thermal_oil"],
+                                    )
+                                ],
+                                "NODU": [
+                                    GemsBreakdownProperties(
+                                        key="name",
+                                        values=["area3_thermal_gas", "area3_thermal_nuclear", "area3_thermal_oil"],
+                                    )
+                                ],
+                                "NP_COST": [
+                                    GemsBreakdownProperties(
+                                        key="name",
+                                        values=["area3_thermal_gas", "area3_thermal_nuclear", "area3_thermal_oil"],
+                                    )
+                                ],
+                                "PROFIT": [
+                                    GemsBreakdownProperties(
+                                        key="name",
+                                        values=["area3_thermal_gas", "area3_thermal_nuclear", "area3_thermal_oil"],
+                                    )
+                                ],
+                            },
+                        ),
+                    ],
+                    aggregation_patterns=[
+                        GemsAggregationPattern(
+                            id="annual_all_scenario", scenario=True, time_granularity=GemsTimeGranularity.YEAR
+                        ),
+                        GemsAggregationPattern(
+                            id="hourly_per_scenario", scenario=False, time_granularity=GemsTimeGranularity.HOUR
+                        ),
+                    ],
+                ),
+            },
+        ),
+        GemsTaxonomyViews(
+            taxonomy="link",
+            view_ids={
+                "view_link": GemsViewLocations(
+                    metrics_location=[
+                        GemsMetricLocation(
+                            id="area1_area2_link",
+                            metric_ids={
+                                "CONG_FEE_ABS": [],
+                                "CONG_FEE_ALG": [],
+                                "CONG_PROB_DIR": [],
+                                "CONG_PROB_INDIR": [],
+                                "FLOW_LIN": [],
+                                "HURDLE_COST": [],
+                                "LOOP_FLOW": [],
+                                "MARG_COST": [],
+                                "UCAP_LIN": [],
+                            },
+                        ),
+                        GemsMetricLocation(
+                            id="area1_area3_link",
+                            metric_ids={
+                                "CONG_FEE_ABS": [],
+                                "CONG_FEE_ALG": [],
+                                "CONG_PROB_DIR": [],
+                                "CONG_PROB_INDIR": [],
+                                "FLOW_LIN": [],
+                                "HURDLE_COST": [],
+                                "LOOP_FLOW": [],
+                                "MARG_COST": [],
+                                "UCAP_LIN": [],
+                            },
+                        ),
+                        GemsMetricLocation(
+                            id="area2_area3_link",
+                            metric_ids={
+                                "CONG_FEE_ABS": [],
+                                "CONG_FEE_ALG": [],
+                                "CONG_PROB_DIR": [],
+                                "CONG_PROB_INDIR": [],
+                                "FLOW_LIN": [],
+                                "HURDLE_COST": [],
+                                "LOOP_FLOW": [],
+                                "MARG_COST": [],
+                                "UCAP_LIN": [],
+                            },
+                        ),
+                    ],
+                    aggregation_patterns=[
+                        GemsAggregationPattern(
+                            id="annual_all_scenario", scenario=True, time_granularity=GemsTimeGranularity.YEAR
+                        ),
+                        GemsAggregationPattern(
+                            id="hourly_per_scenario", scenario=False, time_granularity=GemsTimeGranularity.HOUR
+                        ),
+                    ],
+                )
+            },
+        ),
+    ]

@@ -15,9 +15,8 @@ import zipfile
 from pathlib import Path
 
 from antares.craft import Study
-from antares.craft.model.output.gems_output import GemsOutput
 from antares.craft.service.local_services.factory import read_study_local
-from tests.conftest import get_gems_output_path
+from tests.conftest import get_expected_gems_views, get_gems_output_path
 
 
 class TestGemsOutput:
@@ -29,9 +28,11 @@ class TestGemsOutput:
 
         outputs = read_study_local(study_path).get_outputs()
         assert len(outputs) == 1
-        output = next(iter(outputs.values()))
+        output = next(iter(outputs.values())).as_gems_output()
         assert not output.archived
-        assert isinstance(output.as_gems_output(), GemsOutput)
+        views = output.get_views()
+        assert len(views) == 2
+        assert views == get_expected_gems_views()
 
     def test_archived_output(self, local_study: Study) -> None:
         study_path = Path(local_study.path)
@@ -40,6 +41,6 @@ class TestGemsOutput:
 
         outputs = read_study_local(study_path).get_outputs()
         assert len(outputs) == 1
-        output = next(iter(outputs.values()))
+        output = next(iter(outputs.values())).as_gems_output()
         assert output.archived
-        assert isinstance(output.as_gems_output(), GemsOutput)
+        assert output.get_views() == []  # as the output is archived
