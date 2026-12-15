@@ -9,6 +9,7 @@
 # SPDX-License-Identifier: MPL-2.0
 #
 # This file is part of the Antares project.
+from enum import StrEnum
 from typing import TYPE_CHECKING
 
 from typing_extensions import override
@@ -19,6 +20,14 @@ from antares.craft.service.base_services import BaseOutputService
 
 if TYPE_CHECKING:
     from antares.craft.model.output.antares_output import AntaresOutput
+
+
+class GemsTimeGranularity(StrEnum):
+    HOUR = "hour"
+    DAY = "day"
+    WEEK = "week"
+    MONTH = "month"
+    YEAR = "year"
 
 
 class GemsOutput(Output):
