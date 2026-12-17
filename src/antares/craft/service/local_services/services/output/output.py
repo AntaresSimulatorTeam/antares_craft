@@ -10,11 +10,14 @@
 #
 # This file is part of the Antares project.
 from pathlib import Path
+from typing import Optional
 
 import pandas as pd
+import polars as pl
 
 from typing_extensions import override
 
+from antares.craft import GemsTimeGranularity
 from antares.craft.config.local_configuration import LocalConfiguration
 from antares.craft.exceptions.exceptions import (
     OutputDataRetrievalError,
@@ -22,8 +25,10 @@ from antares.craft.exceptions.exceptions import (
     XpansionOutputParsingError,
 )
 from antares.craft.model.output.antares_output import AggregationEntry, Frequency
+from antares.craft.model.output.gems_output import GemsTaxonomyViews
 from antares.craft.model.output.output import XpansionResult, XpansionSensitivityResult
 from antares.craft.service.base_services import BaseOutputService
+from antares.craft.service.local_services.services.output.gems.common import check_query_against_views_manifest
 from antares.craft.service.local_services.services.output.output_aggregation import AggregatorManager, export_df_chunks
 from antares.craft.service.output_matrix_parsing import read_output_matrix
 from antares.craft.service.utils import read_ts_numbers_file
@@ -158,3 +163,27 @@ class OutputLocalService(BaseOutputService):
             raise OutputRawFileContentRetrievalError(study_name, output_id, f"Path '{path_as_string}' is not a file")
 
         return file_path.read_bytes()
+
+    @override
+    def get_filtered_view(
+        self,
+        output_id: str,
+        views_manifest: list[GemsTaxonomyViews],
+        view_id: str,
+        time_granularity: GemsTimeGranularity,
+        scenario: bool,
+        metric_locations: Optional[list[str]] = None,
+        metric_ids: Optional[list[str]] = None,
+        mc_years: Optional[list[int]] = None,
+    ) -> pl.LazyFrame:
+        check_query_against_views_manifest(
+            output_id=output_id,
+            views_manifest=views_manifest,
+            view_id=view_id,
+            time_granularity=time_granularity,
+            scenario=scenario,
+            metric_location_ids=metric_locations,
+            metric_ids=metric_ids,
+        )
+
+        raise NotImplementedError("get_filtered_view method is not implemented")

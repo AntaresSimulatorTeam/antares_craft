@@ -13,11 +13,14 @@ import io
 
 from io import StringIO
 from pathlib import Path
+from typing import Optional
 
 import pandas as pd
+import polars as pl
 
 from typing_extensions import override
 
+from antares.craft import GemsTimeGranularity
 from antares.craft.api_conf.api_conf import APIconf
 from antares.craft.api_conf.request_wrapper import RequestWrapper
 from antares.craft.exceptions.exceptions import (
@@ -28,6 +31,7 @@ from antares.craft.exceptions.exceptions import (
     XpansionOutputParsingError,
 )
 from antares.craft.model.output.antares_output import AggregationEntry, Frequency
+from antares.craft.model.output.gems_output import GemsTaxonomyViews
 from antares.craft.model.output.output import XpansionResult, XpansionSensitivityResult
 from antares.craft.service.base_services import BaseOutputService
 from antares.craft.service.output_matrix_parsing import read_output_matrix
@@ -195,3 +199,17 @@ class OutputApiService(BaseOutputService):
             return response.content
         except APIError as e:
             raise OutputRawFileContentRetrievalError(self.study_id, output_id, e.message)
+
+    @override
+    def get_filtered_view(
+        self,
+        output_id: str,
+        views_manifest: list[GemsTaxonomyViews],
+        view_id: str,
+        time_granularity: GemsTimeGranularity,
+        scenario: bool,
+        metric_locations: Optional[list[str]] = None,
+        metric_ids: Optional[list[str]] = None,
+        mc_years: Optional[list[int]] = None,
+    ) -> pl.LazyFrame:
+        raise NotImplementedError("get_filtered_view method is not implemented")

@@ -20,8 +20,15 @@ GEMS views files of an output, as written by the Simulator and the GEMS views bu
 import re
 
 from pathlib import Path
+from typing import Optional
 
-from antares.craft.exceptions.exceptions import GemsViewMatrixNotFound
+from antares.craft.exceptions.exceptions import GemsViewFilteringError, GemsViewMatrixNotFound
+from antares.craft.model.output.gems_output import (
+    GemsAggregationPattern,
+    GemsTaxonomyViews,
+    GemsTimeGranularity,
+    GemsViewLocations,
+)
 
 GEMS_VIEWS_DIR = "views"
 
@@ -98,3 +105,50 @@ def parse_breakdown_properties(content: str) -> dict[str, str]:
             raise ValueError(f"Invalid breakdown property, expected '(key, value)': ({pair})")
         result[key_value.group(1).strip()] = key_value.group(2).strip()
     return result
+
+
+def find_view(views: list[GemsTaxonomyViews], output_id: str, view_id: str) -> GemsViewLocations:
+    view = next((taxonomy.view_ids[view_id] for taxonomy in views if view_id in taxonomy.view_ids), None)
+    if view is None:
+        raise GemsViewFilteringError(f"View '{view_id}' not found in output '{output_id}'")
+    return view
+
+
+def find_pattern(
+    view: GemsViewLocations, view_id: str, time_granularity: GemsTimeGranularity, scenario: bool
+) -> GemsAggregationPattern:
+    """
+    Returns the aggregation pattern of a view for a time granularity and a `scenario` value.
+    The GEMS spec allows one pattern per (time granularity, scenario).
+    """
+    wanted = (time_granularity, scenario)
+    pattern = next((p for p in view.aggregation_patterns if (p.time_granularity, p.scenario) == wanted), None)
+    if pattern is None:
+        raise GemsViewFilteringError(
+            f"Aggregation pattern with time granularity '{time_granularity}' and scenario '{str(scenario).lower()}'"
+            f" not found in view '{view_id}'"
+        )
+    return pattern
+
+
+def check_query_against_views_manifest(
+    output_id: str,
+    views_manifest: list[GemsTaxonomyViews],
+    view_id: str,
+    time_granularity: GemsTimeGranularity,
+    scenario: bool,
+    metric_location_ids: Optional[list[str]] = None,
+    metric_ids: Optional[list[str]] = None,
+) -> None:
+    # todo: this is not complete at all
+    view = find_view(views_manifest, output_id, view_id)
+    pattern = find_pattern(view, view_id, time_granularity, scenario)
+    print(pattern)
+
+    if metric_location_ids:
+        existing_metric_location_ids = {metric.id for metric in view.metrics_location}
+        for metric_location in metric_location_ids:
+            if metric_location not in existing_metric_location_ids:
+                raise GemsViewFilteringError(f"Location '{metric_location}' not found in view '{view_id}'")
+
+    pass
