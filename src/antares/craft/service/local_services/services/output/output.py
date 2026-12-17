@@ -51,11 +51,11 @@ def _predicate(
 ) -> pl.Expr:
     predicate = pl.lit(True)
     if metric_locations:
-        predicate &= pl.col(METRIC_LOCATION_COL).is_in(list(metric_locations))
+        predicate &= pl.col(METRIC_LOCATION_COL).is_in(metric_locations)
     if mc_years:
         predicate &= pl.col(SCENARIO_ID_COL).is_in([mc_year - 1 for mc_year in mc_years])
     if metric_ids:
-        predicate &= pl.col(METRIC_ID_COL).is_in(list(metric_ids))
+        predicate &= pl.col(METRIC_ID_COL).is_in(metric_ids)
     return predicate
 
 
