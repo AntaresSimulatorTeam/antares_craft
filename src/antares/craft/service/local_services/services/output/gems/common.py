@@ -20,7 +20,8 @@ GEMS views files of an output, as written by the Simulator and the GEMS views bu
 import re
 
 from pathlib import Path
-from typing import Optional
+
+import polars as pl
 
 from antares.craft.exceptions.exceptions import GemsViewFilteringError, GemsViewMatrixNotFound
 from antares.craft.model.output.gems_output import (
@@ -40,6 +41,18 @@ VIEW_DATE_COL = "view_date"
 SCENARIO_ID_COL = "scenario_id"
 METRIC_VALUE_COL = "metric_value"
 SCENARIO_STAT_COL = "scenario_stat"
+
+_VIEW_FILE_SCHEMA = pl.Schema(
+    {
+        METRIC_ID_COL: pl.String(),
+        METRIC_LOCATION_COL: pl.String(),
+        BREAKDOWN_PROPERTIES_COL: pl.String(),
+        VIEW_DATE_COL: pl.Datetime("us"),
+        SCENARIO_ID_COL: pl.Int64(),
+        METRIC_VALUE_COL: pl.Float64(),
+        SCENARIO_STAT_COL: pl.String(),
+    }
+)
 
 
 def list_view_config_files(output_dir: Path) -> list[Path]:
@@ -131,24 +144,15 @@ def find_pattern(
     return pattern
 
 
-def check_query_against_views_manifest(
-    output_id: str,
-    views_manifest: list[GemsTaxonomyViews],
-    view_id: str,
-    time_granularity: GemsTimeGranularity,
-    scenario: bool,
-    metric_location_ids: Optional[list[str]] = None,
-    metric_ids: Optional[list[str]] = None,
-) -> None:
-    # todo: this is not complete at all
-    view = find_view(views_manifest, output_id, view_id)
-    pattern = find_pattern(view, view_id, time_granularity, scenario)
-    print(pattern)
-
-    if metric_location_ids:
-        existing_metric_location_ids = {metric.id for metric in view.metrics_location}
-        for metric_location in metric_location_ids:
-            if metric_location not in existing_metric_location_ids:
-                raise GemsViewFilteringError(f"Location '{metric_location}' not found in view '{view_id}'")
-
-    pass
+def scan_view_rows(path: Path) -> pl.LazyFrame:
+    """
+    Scans the rows of a view file without reading them, with `scenario_id` upcast to Int64.
+    It is UInt32 when built from Parquet tables, Int64 from CSV tables and in statistics.
+    """
+    return pl.scan_parquet(
+        path,
+        glob=False,
+        schema=_VIEW_FILE_SCHEMA,
+        extra_columns="ignore",
+        cast_options=pl.ScanCastOptions(integer_cast="upcast"),
+    )

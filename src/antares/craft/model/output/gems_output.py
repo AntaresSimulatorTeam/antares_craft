@@ -106,7 +106,7 @@ class GemsOutput(Output):
         Returns:
             A LazyFrame containing the filtered view data.
             To actually retrieve the data as a DataFrame, call `.collect()` on the returned LazyFrame.
-            Otherwise, you can continue to filter data from it using LazyFrame operations.
+            Otherwise, you can continue to filter data from it using LazyFrame operations before collecting it.
 
         """
         # First we ensure the query parameters are valid by validating them against the views manifest.

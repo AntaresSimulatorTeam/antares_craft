@@ -20,6 +20,7 @@ from typing_extensions import override
 from antares.craft import GemsTimeGranularity
 from antares.craft.config.local_configuration import LocalConfiguration
 from antares.craft.exceptions.exceptions import (
+    GemsViewFilteringError,
     OutputDataRetrievalError,
     OutputRawFileContentRetrievalError,
     XpansionOutputParsingError,
@@ -28,11 +29,34 @@ from antares.craft.model.output.antares_output import AggregationEntry, Frequenc
 from antares.craft.model.output.gems_output import GemsTaxonomyViews
 from antares.craft.model.output.output import XpansionResult, XpansionSensitivityResult
 from antares.craft.service.base_services import BaseOutputService
-from antares.craft.service.local_services.services.output.gems.common import check_query_against_views_manifest
+from antares.craft.service.local_services.services.output.gems.common import (
+    METRIC_ID_COL,
+    METRIC_LOCATION_COL,
+    SCENARIO_ID_COL,
+    find_pattern,
+    find_view,
+    get_business_views_file,
+    scan_view_rows,
+)
 from antares.craft.service.local_services.services.output.output_aggregation import AggregatorManager, export_df_chunks
 from antares.craft.service.output_matrix_parsing import read_output_matrix
 from antares.craft.service.utils import read_ts_numbers_file
 from antares.craft.service.xpansion_output_parsing import parse_xpansion_out_json, parse_xpansion_sensitivity_out_json
+
+
+def _predicate(
+    metric_locations: Optional[list[str]] = None,
+    mc_years: Optional[list[int]] = None,
+    metric_ids: Optional[list[str]] = None,
+) -> pl.Expr:
+    predicate = pl.lit(True)
+    if metric_locations:
+        predicate &= pl.col(METRIC_LOCATION_COL).is_in(list(metric_locations))
+    if mc_years:
+        predicate &= pl.col(SCENARIO_ID_COL).is_in([mc_year - 1 for mc_year in mc_years])
+    if metric_ids:
+        predicate &= pl.col(METRIC_ID_COL).is_in(list(metric_ids))
+    return predicate
 
 
 class OutputLocalService(BaseOutputService):
@@ -176,14 +200,18 @@ class OutputLocalService(BaseOutputService):
         metric_ids: Optional[list[str]] = None,
         mc_years: Optional[list[int]] = None,
     ) -> pl.LazyFrame:
-        check_query_against_views_manifest(
-            output_id=output_id,
-            views_manifest=views_manifest,
-            view_id=view_id,
-            time_granularity=time_granularity,
-            scenario=scenario,
-            metric_location_ids=metric_locations,
-            metric_ids=metric_ids,
-        )
+        view = find_view(views_manifest, output_id, view_id)
+        pattern = find_pattern(view, view_id, time_granularity, scenario)
 
-        raise NotImplementedError("get_filtered_view method is not implemented")
+        if metric_locations:
+            existing_metric_location_ids = {metric.id for metric in view.metrics_location}
+            for metric_location in metric_locations:
+                if metric_location not in existing_metric_location_ids:
+                    raise GemsViewFilteringError(f"Location '{metric_location}' not found in view '{view_id}'")
+
+        # todo: we're missing validations on the data here
+
+        output_path = self.config.study_path / "output" / output_id
+        file = get_business_views_file(output_path, view_id, pattern.id)
+        predicate = _predicate(metric_locations=metric_locations, mc_years=mc_years, metric_ids=metric_ids)
+        return scan_view_rows(file).filter(predicate)
