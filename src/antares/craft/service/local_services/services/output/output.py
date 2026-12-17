@@ -199,7 +199,7 @@ class OutputLocalService(BaseOutputService):
         metric_locations: Optional[list[str]] = None,
         metric_ids: Optional[list[str]] = None,
         mc_years: Optional[list[int]] = None,
-    ) -> pl.LazyFrame:
+    ) -> pl.DataFrame:
         view = find_view(views_manifest, output_id, view_id)
         pattern = find_pattern(view, view_id, time_granularity, scenario)
 
@@ -214,4 +214,4 @@ class OutputLocalService(BaseOutputService):
         output_path = self.config.study_path / "output" / output_id
         file = get_business_views_file(output_path, view_id, pattern.id)
         predicate = _predicate(metric_locations=metric_locations, mc_years=mc_years, metric_ids=metric_ids)
-        return scan_view_rows(file).filter(predicate)
+        return scan_view_rows(file).filter(predicate).collect(engine="streaming")

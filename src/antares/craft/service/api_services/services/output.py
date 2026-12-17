@@ -26,6 +26,7 @@ from antares.craft.api_conf.request_wrapper import RequestWrapper
 from antares.craft.exceptions.exceptions import (
     AggregateCreationError,
     APIError,
+    GemsViewFilteringError,
     OutputRawFileContentRetrievalError,
     TsNumbersOutputParsingError,
     XpansionOutputParsingError,
@@ -211,5 +212,29 @@ class OutputApiService(BaseOutputService):
         metric_locations: Optional[list[str]] = None,
         metric_ids: Optional[list[str]] = None,
         mc_years: Optional[list[int]] = None,
-    ) -> pl.LazyFrame:
-        raise NotImplementedError("get_filtered_view method is not implemented")
+    ) -> pl.DataFrame:
+        url = f"{self._base_url}/studies/{self.study_id}/outputs/{output_id}/gems-views/{view_id}/export?timeGranularity={time_granularity}&statistics={scenario}"
+        if metric_locations:
+            metric_locations_param = ",".join(metric_locations)
+            url += f"&metric_locations={metric_locations_param}"
+        if metric_ids:
+            metric_ids_param = ",".join(metric_ids)
+            url += f"&metric_ids={metric_ids_param}"
+        if mc_years:
+            mc_years_param = ",".join(map(str, mc_years))
+            url += f"&mc_years={mc_years_param}"
+
+        try:
+            download_id = self._wrapper.get(url)
+            metadata_url = f"{self._base_url}/downloads/{download_id}/metadata?wait_for_availability=True"
+            # Wait for the task to end
+            self._wrapper.get(metadata_url)
+
+            # Returns the file once the download is over.
+            download_url = f"{self._base_url}/downloads/{download_id}"
+            response = self._wrapper.get(download_url)
+            return pl.read_parquet(response.content)
+        except APIError as e:
+            raise GemsViewFilteringError(
+                f"Failed to get filtered view '{view_id}' for output '{output_id}': {e.message}"
+            )
