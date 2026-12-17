@@ -109,7 +109,6 @@ class GemsOutput(Output):
         Warning:
             The dataframe can be really heavy in memory if you do not give any filtering criteria.
         """
-        # First we ensure the query parameters are valid by validating them against the views manifest.
         if scenario and mc_years:
             raise GemsViewFilteringError(message="Monte Carlo years cannot be selected with scenario=True")
 
