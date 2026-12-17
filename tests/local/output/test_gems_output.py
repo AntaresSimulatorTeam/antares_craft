@@ -31,7 +31,7 @@ class TestGemsOutput:
         assert len(outputs) == 1
         output = next(iter(outputs.values())).as_gems_output()
         assert not output.archived
-        views = output.get_views()
+        views = output.get_views_manifest()
         assert len(views) == 2
         assert views == get_expected_gems_views()
 
@@ -44,7 +44,7 @@ class TestGemsOutput:
         assert len(outputs) == 1
         output = next(iter(outputs.values())).as_gems_output()
         assert output.archived
-        assert output.get_views() == []  # as the output is archived
+        assert output.get_views_manifest() == []  # as the output is archived
 
     def test_views_are_not_materialized_for_existing_output(self, local_study: Study) -> None:
         """

@@ -79,5 +79,5 @@ class GemsOutput(Output):
     def as_antares_output(self) -> "AntaresOutput":
         raise OutputDowncastingError(self.name, self.__class__.__name__)
 
-    def get_views(self) -> list[GemsTaxonomyViews]:
+    def get_views_manifest(self) -> list[GemsTaxonomyViews]:
         return self._views
