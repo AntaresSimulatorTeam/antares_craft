@@ -17,14 +17,11 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-import polars as pl
-
-from polars import testing
-
 from antares.craft import GemsTimeGranularity, Study
 from antares.craft.exceptions.exceptions import GemsViewFilteringError
 from antares.craft.service.local_services.factory import read_study_local
-from tests.conftest import ASSETS_DIR, get_expected_gems_views, get_gems_output_path
+from tests.common import check_get_filtered_view_method
+from tests.conftest import get_expected_gems_views, get_gems_output_path
 
 
 class TestGemsOutput:
@@ -92,40 +89,7 @@ class TestGemsOutput:
         output = next(iter(outputs.values())).as_gems_output()
         assert not output.archived
 
-        # Asking without any filter
-        lf = output.get_filtered_view("view_area", GemsTimeGranularity.YEAR, True)
-        assert isinstance(lf, pl.LazyFrame)
-        df = lf.collect(engine="streaming")
-        assert df.shape == (468, 7)
-        expected_file_path = ASSETS_DIR / "expected_view.parquet"
-        testing.assert_frame_equal(df, pl.read_parquet(expected_file_path))
-
-        # Asking with a metric location filter
-        lf = output.get_filtered_view("view_area", GemsTimeGranularity.YEAR, True, metric_locations=["area1_node"])
-        df = lf.collect(engine="streaming")
-        assert df.shape == (152, 7)
-        assert df["metric_location"].unique().to_list() == ["area1_node"]
-
-        # Asking with a metric id filter
-        lf = output.get_filtered_view("view_area", GemsTimeGranularity.YEAR, True, metric_ids=["LOLD"])
-        df = lf.collect(engine="streaming")
-        assert df.shape == (12, 7)
-        assert df["metric_id"].unique().to_list() == ["LOLD"]
-
-        # Asking with both metric location and metric id filters
-        lf = output.get_filtered_view(
-            "view_area", GemsTimeGranularity.YEAR, True, metric_locations=["area1_node"], metric_ids=["LOLD"]
-        )
-        df = lf.collect(engine="streaming")
-        assert df.shape == (4, 7)
-        assert df["metric_location"].unique().to_list() == ["area1_node"]
-        assert df["metric_id"].unique().to_list() == ["LOLD"]
-
-        # Asking for Monte Carlo years with scenario=False
-        lf = output.get_filtered_view("view_area", GemsTimeGranularity.HOUR, False, mc_years=[1])
-        df = lf.collect(engine="streaming")
-        assert df.shape == (342, 7)
-        assert df["scenario_id"].unique().to_list() == [0]  # 1-based
+        check_get_filtered_view_method(output)
 
         ##########################
         # Error cases
