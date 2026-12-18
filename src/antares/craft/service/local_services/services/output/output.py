@@ -203,13 +203,27 @@ class OutputLocalService(BaseOutputService):
         view = find_view(views_manifest, output_id, view_id)
         pattern = find_pattern(view, view_id, time_granularity, scenario)
 
+        if metric_ids and not metric_locations:
+            # Ensures the asked metric IDs exist within the view for at least one metric location
+            known_metrics = {metric_id for location in view.metrics_location for metric_id in location.metric_ids}
+            for metric_id in metric_ids:
+                if metric_id not in known_metrics:
+                    raise GemsViewFilteringError(f"Metric ID '{metric_id}' not found in view '{view_id}'")
+
         if metric_locations:
-            existing_metric_location_ids = {metric.id for metric in view.metrics_location}
+            # Ensures the asked metric locations exist within the view
+            existing_metric_locations = {metric.id: metric for metric in view.metrics_location}
             for metric_location in metric_locations:
-                if metric_location not in existing_metric_location_ids:
+                if metric_location not in existing_metric_locations:
                     raise GemsViewFilteringError(f"Location '{metric_location}' not found in view '{view_id}'")
 
-        # todo: we're missing validations on the data here
+                # Ensures that the asked metric IDs exist for each specified metric location
+                existing_metric_ids = set(existing_metric_locations[metric_location].metric_ids)
+                for metric_id in metric_ids or []:
+                    if metric_id not in existing_metric_ids:
+                        raise GemsViewFilteringError(
+                            f"Metric ID '{metric_id}' not found in location '{metric_location}' of view '{view_id}'"
+                        )
 
         output_path = self.config.study_path / "output" / output_id
         file = get_business_views_file(output_path, view_id, pattern.id)
