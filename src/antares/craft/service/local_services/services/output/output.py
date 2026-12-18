@@ -26,15 +26,12 @@ from antares.craft.exceptions.exceptions import (
     XpansionOutputParsingError,
 )
 from antares.craft.model.output.antares_output import AggregationEntry, Frequency
-from antares.craft.model.output.gems_output import GemsTaxonomyViews
+from antares.craft.model.output.gems.gems_output import GemsViewLocations
+from antares.craft.model.output.gems.utils import METRIC_ID_COL, METRIC_LOCATION_COL, SCENARIO_ID_COL
 from antares.craft.model.output.output import XpansionResult, XpansionSensitivityResult
 from antares.craft.service.base_services import BaseOutputService
 from antares.craft.service.local_services.services.output.gems.common import (
-    METRIC_ID_COL,
-    METRIC_LOCATION_COL,
-    SCENARIO_ID_COL,
     find_pattern,
-    find_view,
     get_business_views_file,
     scan_view_rows,
 )
@@ -192,7 +189,7 @@ class OutputLocalService(BaseOutputService):
     def get_filtered_view(
         self,
         output_id: str,
-        views_manifest: list[GemsTaxonomyViews],
+        view: GemsViewLocations,
         view_id: str,
         time_granularity: GemsTimeGranularity,
         scenario: bool,
@@ -200,7 +197,6 @@ class OutputLocalService(BaseOutputService):
         metric_ids: Optional[list[str]] = None,
         mc_years: Optional[list[int]] = None,
     ) -> pl.LazyFrame:
-        view = find_view(views_manifest, output_id, view_id)
         pattern = find_pattern(view, view_id, time_granularity, scenario)
 
         if metric_ids and not metric_locations:

@@ -16,7 +16,7 @@ from datetime import datetime
 from pathlib import Path
 
 from antares.craft import ThematicTrimmingParameters
-from antares.craft.model.output.gems_output import (
+from antares.craft.model.output.gems.gems_output import (
     GemsAggregationPattern,
     GemsBreakdownProperties,
     GemsMetricLocation,

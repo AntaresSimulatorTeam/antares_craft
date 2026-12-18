@@ -14,21 +14,23 @@ from pathlib import Path
 import polars as pl
 
 from antares.craft.exceptions.exceptions import InvalidGemsViewData
-from antares.craft.model.output.gems_output import (
+from antares.craft.model.output.gems.gems_output import (
     GemsAggregationPattern,
     GemsBreakdownProperties,
     GemsMetricLocation,
     GemsTaxonomyViews,
     GemsViewLocations,
 )
-from antares.craft.service.local_services.models.gems_output import GemsViewConfigLocal
-from antares.craft.service.local_services.services.output.gems.common import (
+from antares.craft.model.output.gems.utils import (
     BREAKDOWN_PROPERTIES_COL,
     METRIC_ID_COL,
     METRIC_LOCATION_COL,
+    parse_breakdown_properties,
+)
+from antares.craft.service.local_services.models.gems_output import GemsViewConfigLocal
+from antares.craft.service.local_services.services.output.gems.common import (
     get_business_views_file,
     list_view_config_files,
-    parse_breakdown_properties,
 )
 from antares.craft.tools.serde_local.yaml_reader_and_writer import YAMLReader
 

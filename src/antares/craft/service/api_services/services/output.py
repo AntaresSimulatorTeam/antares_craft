@@ -32,7 +32,7 @@ from antares.craft.exceptions.exceptions import (
     XpansionOutputParsingError,
 )
 from antares.craft.model.output.antares_output import AggregationEntry, Frequency
-from antares.craft.model.output.gems_output import GemsTaxonomyViews
+from antares.craft.model.output.gems.gems_output import GemsViewLocations
 from antares.craft.model.output.output import XpansionResult, XpansionSensitivityResult
 from antares.craft.service.base_services import BaseOutputService
 from antares.craft.service.output_matrix_parsing import read_output_matrix
@@ -205,7 +205,7 @@ class OutputApiService(BaseOutputService):
     def get_filtered_view(
         self,
         output_id: str,
-        views_manifest: list[GemsTaxonomyViews],
+        view: GemsViewLocations,
         view_id: str,
         time_granularity: GemsTimeGranularity,
         scenario: bool,
@@ -213,7 +213,7 @@ class OutputApiService(BaseOutputService):
         metric_ids: Optional[list[str]] = None,
         mc_years: Optional[list[int]] = None,
     ) -> pl.LazyFrame:
-        url = f"{self._base_url}/studies/{self.study_id}/outputs/{output_id}/gems-views/{view_id}/export?timeGranularity={time_granularity.value}&scenario={scenario}"
+        url = f"{self._base_url}/studies/{self.study_id}/outputs/{output_id}/gems-views/{view_id}/export?time_granularity={time_granularity.value}&scenario={scenario}"
         if metric_locations:
             metric_locations_param = ",".join(metric_locations)
             url += f"&metric_locations={metric_locations_param}"

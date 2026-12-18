@@ -12,11 +12,10 @@
 
 import requests
 
-from antares.craft.config.base_configuration import BaseConfiguration
 from antares.craft.exceptions.exceptions import MissingTokenError
 
 
-class APIconf(BaseConfiguration):
+class APIconf:
     """Configuration for connecting to the Antares Web API.
 
     Attributes:

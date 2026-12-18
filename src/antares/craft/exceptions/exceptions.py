@@ -777,3 +777,12 @@ class GemsViewFilteringError(Exception):
 
     def __init__(self, message: str) -> None:
         super().__init__(message)
+
+
+class InvalidGemsFilteredViewRequest(Exception):
+    """
+    Exception raised when a request for a filtered GEMS view is invalid.
+    """
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)

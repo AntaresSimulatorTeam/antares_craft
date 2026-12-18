@@ -12,10 +12,8 @@
 
 from pathlib import Path
 
-from antares.craft.config.base_configuration import BaseConfiguration
 
-
-class LocalConfiguration(BaseConfiguration):
+class LocalConfiguration:
     """Configuration for accessing and modifying studies on your machine."""
 
     def __init__(self, local_path: Path, study_name: str):

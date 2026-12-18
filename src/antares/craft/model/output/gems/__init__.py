@@ -10,8 +10,3 @@
 #
 # This file is part of the Antares project.
 
-from abc import ABC
-
-
-class BaseConfiguration(ABC):
-    pass

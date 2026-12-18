@@ -19,7 +19,7 @@ from antares.craft.service.base_services import BaseOutputService
 
 if TYPE_CHECKING:
     from antares.craft.model.output.antares_output import AntaresOutput
-    from antares.craft.model.output.gems_output import GemsOutput
+    from antares.craft.model.output.gems.gems_output import GemsOutput
 
 
 @dataclass(frozen=True)

@@ -17,8 +17,8 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-from antares.craft import GemsTimeGranularity, Study
-from antares.craft.exceptions.exceptions import GemsViewFilteringError
+from antares.craft import GemsTimeGranularity, GemsViewStatistic, Study
+from antares.craft.exceptions.exceptions import GemsViewFilteringError, InvalidGemsFilteredViewRequest
 from antares.craft.service.local_services.factory import read_study_local
 from tests.common import check_get_filtered_view_method
 from tests.conftest import get_expected_gems_views, get_gems_output_path
@@ -131,3 +131,79 @@ class TestGemsOutput:
         # Asking for mc_years with mc_year = 0
         with pytest.raises(GemsViewFilteringError, match="Monte Carlo year '0' is invalid. Must be 1-based."):
             output.get_filtered_view("view_area", GemsTimeGranularity.HOUR, False, mc_years=[0, 1])
+
+        ##########################
+        # Error cases for the `get_single_column` method
+        ##########################
+        filtered_view = output.get_filtered_view("view_area", GemsTimeGranularity.HOUR, False)
+
+        # Unknown metric location
+        with pytest.raises(InvalidGemsFilteredViewRequest, match="Metric location 'fake_metric_location' not found."):
+            filtered_view.get_single_column("fake_metric_location", "LOLD", mc_year=1)
+
+        # Unknown metric id
+        with pytest.raises(
+            InvalidGemsFilteredViewRequest, match="Metric ID 'fake metric' not found in metric location 'area1_node'."
+        ):
+            filtered_view.get_single_column("area1_node", "fake metric", mc_year=1)
+
+        # Wrong MC year
+        with pytest.raises(InvalidGemsFilteredViewRequest, match="Monte Carlo year '0' is invalid. Must be 1-based."):
+            filtered_view.get_single_column("area1_node", "LOLD", mc_year=0)
+
+        # Forgetting MC year while scenario = False
+        with pytest.raises(
+            InvalidGemsFilteredViewRequest, match="Monte Carlo year must be provided when scenario is False."
+        ):
+            filtered_view.get_single_column("area1_node", "LOLD")
+
+        # Asking for statistic and MC year at the same time
+        with pytest.raises(InvalidGemsFilteredViewRequest, match="Cannot provide both mc_year and statistic"):
+            filtered_view.get_single_column("area1_node", "LOLD", mc_year=1, statistic=GemsViewStatistic.EXP)
+
+        # Metric id existing but not for the given location
+        with pytest.raises(
+            InvalidGemsFilteredViewRequest, match="Metric ID 'STS_INJECTION' not found in metric location 'area1_node'."
+        ):
+            filtered_view.get_single_column("area1_node", "STS_INJECTION", mc_year=1)
+
+        # Giving breakdown_properties when the metric_id does not have any
+        with pytest.raises(
+            InvalidGemsFilteredViewRequest,
+            match="breakdown properties were given for metric 'LOLD' but it does not have any",
+        ):
+            filtered_view.get_single_column("area1_node", "LOLD", mc_year=1, breakdown_properties={"key": "value"})
+
+        # Forgetting breakdown_properties when the metric_id requires them
+        with pytest.raises(
+            InvalidGemsFilteredViewRequest,
+            match="No breakdown properties were given for metric 'DTG_BY_TECHNOLOGY' even if they are mandatory for it",
+        ):
+            filtered_view.get_single_column("area1_node", "DTG_BY_TECHNOLOGY", mc_year=1)
+
+        # Wrong breakdown_properties key
+        with pytest.raises(
+            InvalidGemsFilteredViewRequest,
+            match="breakdown property 'wrong_key' is not defined in the metric 'DTG_BY_TECHNOLOGY'",
+        ):
+            filtered_view.get_single_column(
+                "area1_node", "DTG_BY_TECHNOLOGY", mc_year=1, breakdown_properties={"wrong_key": "value"}
+            )
+
+        # Wrong breakdown_properties value
+        with pytest.raises(
+            InvalidGemsFilteredViewRequest,
+            match="breakdown property value 'wrong_value' does not exist for key 'technology' and metric 'DTG_BY_TECHNOLOGY'",
+        ):
+            filtered_view.get_single_column(
+                "area1_node", "DTG_BY_TECHNOLOGY", mc_year=1, breakdown_properties={"technology": "wrong_value"}
+            )
+
+        # Forgetting statistic while scenario = True
+        filtered_view = output.get_filtered_view("view_area", GemsTimeGranularity.YEAR, True)
+        with pytest.raises(InvalidGemsFilteredViewRequest, match="Statistic must be provided when scenario is True."):
+            filtered_view.get_single_column("area1_node", "LOLD")
+
+        # Asking for MC year while scenario = True
+        with pytest.raises(InvalidGemsFilteredViewRequest, match="Cannot provide both mc_year and statistic"):
+            filtered_view.get_single_column("area1_node", "LOLD", mc_year=1, statistic=GemsViewStatistic.EXP)

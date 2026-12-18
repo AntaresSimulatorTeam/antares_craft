@@ -17,30 +17,27 @@ GEMS views files of an output, as written by the Simulator and the GEMS views bu
     <output>/views/output/<view_id>--<aggregation_id>--<timestamp>.parquet
 """
 
-import re
-
 from pathlib import Path
 
 import polars as pl
 
 from antares.craft.exceptions.exceptions import GemsViewFilteringError, GemsViewMatrixNotFound
-from antares.craft.model.output.gems_output import (
+from antares.craft.model.output.gems.gems_output import (
     GemsAggregationPattern,
-    GemsTaxonomyViews,
     GemsTimeGranularity,
     GemsViewLocations,
 )
+from antares.craft.model.output.gems.utils import (
+    BREAKDOWN_PROPERTIES_COL,
+    METRIC_ID_COL,
+    METRIC_LOCATION_COL,
+    METRIC_VALUE_COL,
+    SCENARIO_ID_COL,
+    SCENARIO_STAT_COL,
+    VIEW_DATE_COL,
+)
 
 GEMS_VIEWS_DIR = "views"
-
-
-METRIC_ID_COL = "metric_id"
-METRIC_LOCATION_COL = "metric_location"
-BREAKDOWN_PROPERTIES_COL = "breakdown_properties"
-VIEW_DATE_COL = "view_date"
-SCENARIO_ID_COL = "scenario_id"
-METRIC_VALUE_COL = "metric_value"
-SCENARIO_STAT_COL = "scenario_stat"
 
 _VIEW_FILE_SCHEMA = pl.Schema(
     {
@@ -86,45 +83,6 @@ def get_business_views_file(
         )
 
     return file_path
-
-
-_PROPERTIES_REGEX = re.compile(r"\{\s*\((.*)\)\s*\}", re.DOTALL)  # '{(' ... ')}'
-_PAIR_SEPARATOR_REGEX = re.compile(r"\)\s*,\s*\(")  # '), ('
-_KEY_VALUE_REGEX = re.compile(r"([^,]+),(.*)", re.DOTALL)  # 'key, value' (value may contain commas/parentheses)
-
-
-def parse_breakdown_properties(content: str) -> dict[str, str]:
-    """
-    Assumes the content is a string representing breakdown properties enclosed in curly braces.
-    Such as `{(key1,value1),(key2,value2)}` or '{}'.
-    Returns a dictionary where each key-value pair is extracted from the content.
-    Such as {"key1": "value1", "key2": "value2"} or {}.
-
-    Raises:
-        ValueError: if the content does not follow the expected pattern.
-    """
-    content = content.strip()
-    if content in ("", "{}"):
-        return {}
-
-    match = _PROPERTIES_REGEX.fullmatch(content)
-    if not match:
-        raise ValueError(f"Invalid breakdown properties, expected '{{(key, value), ...}}': {content}")
-
-    result: dict[str, str] = {}
-    for pair in _PAIR_SEPARATOR_REGEX.split(match.group(1)):
-        key_value = _KEY_VALUE_REGEX.fullmatch(pair)
-        if not key_value:
-            raise ValueError(f"Invalid breakdown property, expected '(key, value)': ({pair})")
-        result[key_value.group(1).strip()] = key_value.group(2).strip()
-    return result
-
-
-def find_view(views: list[GemsTaxonomyViews], output_id: str, view_id: str) -> GemsViewLocations:
-    view = next((taxonomy.view_ids[view_id] for taxonomy in views if view_id in taxonomy.view_ids), None)
-    if view is None:
-        raise GemsViewFilteringError(f"View '{view_id}' not found in output '{output_id}'")
-    return view
 
 
 def find_pattern(

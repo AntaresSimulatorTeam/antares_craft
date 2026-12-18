@@ -15,7 +15,7 @@ import zipfile
 from pathlib import Path
 
 from antares.craft import APIconf, create_study_local, import_study_api, read_outputs_api, read_study_api
-from antares.craft.model.output.gems_output import (
+from antares.craft.model.output.gems.gems_output import (
     GemsOutput,
 )
 from tests.common import check_get_filtered_view_method
