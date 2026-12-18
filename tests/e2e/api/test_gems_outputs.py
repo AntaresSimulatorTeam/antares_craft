@@ -18,6 +18,7 @@ from antares.craft import APIconf, create_study_local, import_study_api, read_ou
 from antares.craft.model.output.gems_output import (
     GemsOutput,
 )
+from tests.common import check_get_filtered_view_method
 from tests.conftest import get_expected_gems_views, get_gems_output_path
 
 
@@ -61,8 +62,11 @@ def handle_gems_outputs_part(api_config: APIconf, tmp_path: Path) -> None:
     # Same test for the `read_outputs_api` method
     outputs = read_outputs_api(api_config, study_id)
     output = next(iter(outputs.values()))
-    views = output.as_gems_output().get_views_manifest()
+    gems_output = output.as_gems_output()
+    views = gems_output.get_views_manifest()
     assert len(views) == 2
+
+    check_get_filtered_view_method(gems_output)
 
     # Archived output
     gems_output, _ = _import_study_with_output(api_config, tmp_path / "archived", archived_output=True)
