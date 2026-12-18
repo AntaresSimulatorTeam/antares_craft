@@ -21,7 +21,15 @@ import re
 
 from pathlib import Path
 
-from antares.craft.exceptions.exceptions import GemsViewMatrixNotFound
+import polars as pl
+
+from antares.craft.exceptions.exceptions import GemsViewFilteringError, GemsViewMatrixNotFound
+from antares.craft.model.output.gems_output import (
+    GemsAggregationPattern,
+    GemsTaxonomyViews,
+    GemsTimeGranularity,
+    GemsViewLocations,
+)
 
 GEMS_VIEWS_DIR = "views"
 
@@ -33,6 +41,18 @@ VIEW_DATE_COL = "view_date"
 SCENARIO_ID_COL = "scenario_id"
 METRIC_VALUE_COL = "metric_value"
 SCENARIO_STAT_COL = "scenario_stat"
+
+_VIEW_FILE_SCHEMA = pl.Schema(
+    {
+        METRIC_ID_COL: pl.String(),
+        METRIC_LOCATION_COL: pl.String(),
+        BREAKDOWN_PROPERTIES_COL: pl.String(),
+        VIEW_DATE_COL: pl.Datetime("us"),
+        SCENARIO_ID_COL: pl.Int64(),
+        METRIC_VALUE_COL: pl.Float64(),
+        SCENARIO_STAT_COL: pl.String(),
+    }
+)
 
 
 def list_view_config_files(output_dir: Path) -> list[Path]:
@@ -98,3 +118,41 @@ def parse_breakdown_properties(content: str) -> dict[str, str]:
             raise ValueError(f"Invalid breakdown property, expected '(key, value)': ({pair})")
         result[key_value.group(1).strip()] = key_value.group(2).strip()
     return result
+
+
+def find_view(views: list[GemsTaxonomyViews], output_id: str, view_id: str) -> GemsViewLocations:
+    view = next((taxonomy.view_ids[view_id] for taxonomy in views if view_id in taxonomy.view_ids), None)
+    if view is None:
+        raise GemsViewFilteringError(f"View '{view_id}' not found in output '{output_id}'")
+    return view
+
+
+def find_pattern(
+    view: GemsViewLocations, view_id: str, time_granularity: GemsTimeGranularity, scenario: bool
+) -> GemsAggregationPattern:
+    """
+    Returns the aggregation pattern of a view for a time granularity and a `scenario` value.
+    The GEMS spec allows one pattern per (time granularity, scenario).
+    """
+    wanted = (time_granularity, scenario)
+    pattern = next((p for p in view.aggregation_patterns if (p.time_granularity, p.scenario) == wanted), None)
+    if pattern is None:
+        raise GemsViewFilteringError(
+            f"Aggregation pattern with time granularity '{time_granularity}' and scenario '{str(scenario).lower()}'"
+            f" not found in view '{view_id}'"
+        )
+    return pattern
+
+
+def scan_view_rows(path: Path) -> pl.LazyFrame:
+    """
+    Scans the rows of a view file without reading them, with `scenario_id` upcast to Int64.
+    It is UInt32 when built from Parquet tables, Int64 from CSV tables and in statistics.
+    """
+    return pl.scan_parquet(
+        path,
+        glob=False,
+        schema=_VIEW_FILE_SCHEMA,
+        extra_columns="ignore",
+        cast_options=pl.ScanCastOptions(integer_cast="upcast"),
+    )

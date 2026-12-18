@@ -9,14 +9,18 @@
 # SPDX-License-Identifier: MPL-2.0
 #
 # This file is part of the Antares project.
+import pytest
+
 import shutil
 import zipfile
 
 from pathlib import Path
 from unittest.mock import patch
 
-from antares.craft import Study
+from antares.craft import GemsTimeGranularity, Study
+from antares.craft.exceptions.exceptions import GemsViewFilteringError
 from antares.craft.service.local_services.factory import read_study_local
+from tests.common import check_get_filtered_view_method
 from tests.conftest import get_expected_gems_views, get_gems_output_path
 
 
@@ -31,7 +35,7 @@ class TestGemsOutput:
         assert len(outputs) == 1
         output = next(iter(outputs.values())).as_gems_output()
         assert not output.archived
-        views = output.get_views()
+        views = output.get_views_manifest()
         assert len(views) == 2
         assert views == get_expected_gems_views()
 
@@ -44,7 +48,7 @@ class TestGemsOutput:
         assert len(outputs) == 1
         output = next(iter(outputs.values())).as_gems_output()
         assert output.archived
-        assert output.get_views() == []  # as the output is archived
+        assert output.get_views_manifest() == []  # as the output is archived
 
     def test_views_are_not_materialized_for_existing_output(self, local_study: Study) -> None:
         """
@@ -73,3 +77,57 @@ class TestGemsOutput:
         with patch(mock_path, return_value=[]) as mocked_extract:
             study_service.read_outputs({})
             mocked_extract.assert_called_once()
+
+    def test_get_filtered_views(self, local_study: Study) -> None:
+        study_path = Path(local_study.path)
+        output_path = study_path / "output" / "20250724-1040eco"
+        with zipfile.ZipFile(get_gems_output_path()) as zf:
+            zf.extractall(output_path)
+
+        outputs = read_study_local(study_path).get_outputs()
+        assert len(outputs) == 1
+        output = next(iter(outputs.values())).as_gems_output()
+        assert not output.archived
+
+        check_get_filtered_view_method(output)
+
+        ##########################
+        # Error cases
+        ##########################
+
+        # Unknown view
+        with pytest.raises(GemsViewFilteringError, match="View 'fake_view' not found in output '20250724-1040eco'"):
+            output.get_filtered_view("fake_view", GemsTimeGranularity.HOUR, True)
+
+        # Unknown aggregation on an existing view
+        with pytest.raises(GemsViewFilteringError, match="not found in view 'view_area'"):
+            output.get_filtered_view("view_area", GemsTimeGranularity.HOUR, True)
+
+        # Unknown metric location
+        with pytest.raises(GemsViewFilteringError, match="Location 'fake metric' not found in view 'view_area'"):
+            output.get_filtered_view("view_area", GemsTimeGranularity.YEAR, True, metric_locations=["fake metric"])
+
+        # Unknown metric id
+        with pytest.raises(GemsViewFilteringError, match="Metric ID 'fake metric' not found in view 'view_area'"):
+            output.get_filtered_view("view_area", GemsTimeGranularity.YEAR, True, metric_ids=["fake metric"])
+
+        # Unknown pair (metric location, metric id)
+        with pytest.raises(
+            GemsViewFilteringError,
+            match="Metric ID 'STS_INJECTION' not found in location 'area1_node' of view 'view_area'",
+        ):
+            output.get_filtered_view(
+                "view_area",
+                GemsTimeGranularity.YEAR,
+                True,
+                metric_locations=["area1_node"],
+                metric_ids=["STS_INJECTION"],
+            )
+
+        # Asking for mc_years with scenario=True
+        with pytest.raises(GemsViewFilteringError, match="Monte Carlo years cannot be selected with scenario=True"):
+            output.get_filtered_view("view_area", GemsTimeGranularity.YEAR, True, mc_years=[1])
+
+        # Asking for mc_years with mc_year = 0
+        with pytest.raises(GemsViewFilteringError, match="Monte Carlo year '0' is invalid. Must be 1-based."):
+            output.get_filtered_view("view_area", GemsTimeGranularity.HOUR, False, mc_years=[0, 1])

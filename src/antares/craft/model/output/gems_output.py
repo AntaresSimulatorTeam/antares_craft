@@ -11,11 +11,13 @@
 # This file is part of the Antares project.
 from dataclasses import dataclass
 from enum import Enum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
+
+import polars as pl
 
 from typing_extensions import override
 
-from antares.craft.exceptions.exceptions import OutputDowncastingError
+from antares.craft.exceptions.exceptions import GemsViewFilteringError, OutputDowncastingError
 from antares.craft.model.output.output import Output
 from antares.craft.service.base_services import BaseOutputService
 
@@ -79,5 +81,48 @@ class GemsOutput(Output):
     def as_antares_output(self) -> "AntaresOutput":
         raise OutputDowncastingError(self.name, self.__class__.__name__)
 
-    def get_views(self) -> list[GemsTaxonomyViews]:
+    def get_views_manifest(self) -> list[GemsTaxonomyViews]:
         return self._views
+
+    def get_filtered_view(
+        self,
+        view_id: str,
+        time_granularity: GemsTimeGranularity,
+        scenario: bool,
+        metric_locations: Optional[list[str]] = None,
+        metric_ids: Optional[list[str]] = None,
+        mc_years: Optional[list[int]] = None,
+    ) -> pl.LazyFrame:
+        """
+        Filter the asked view data based on the provided criteria.
+        Args:
+            view_id: ID of the view to get.
+            time_granularity: Time granularity of the aggregation pattern.
+            scenario: If true, the statistics across Monte Carlo years (pattern with `scenario: true`).
+            metric_locations: Exact `metric_location` values to keep, all if empty.
+            metric_ids: Exact `metric_id` values to keep, all if empty.
+            mc_years: 1-based Monte Carlo years to keep, all if empty. Cannot be given with `scenario=True`.
+
+        Returns:
+            A LazyFrame containing the filtered view data.
+            To access its actual data as a DataFrame, you need to call `.collect()` on the LazyFrame.
+            You can also continue filtering or transforming the LazyFrame before collecting it.
+
+        """
+        if scenario and mc_years:
+            raise GemsViewFilteringError(message="Monte Carlo years cannot be selected with scenario=True")
+
+        for mc_year in mc_years or []:
+            if mc_year < 1:
+                raise GemsViewFilteringError(message=f"Monte Carlo year '{mc_year}' is invalid. Must be 1-based.")
+
+        return self._output_service.get_filtered_view(
+            output_id=self.name,
+            views_manifest=self._views,
+            view_id=view_id,
+            time_granularity=time_granularity,
+            scenario=scenario,
+            metric_locations=metric_locations,
+            metric_ids=metric_ids,
+            mc_years=mc_years,
+        )

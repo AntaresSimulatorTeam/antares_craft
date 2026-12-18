@@ -48,6 +48,7 @@ if TYPE_CHECKING:
     from antares.craft.model.hydro import HydroAllocation, HydroPropertiesUpdate, InflowStructure, InflowStructureUpdate
     from antares.craft.model.link import Link, LinkProperties, LinkPropertiesUpdate, LinkUi, LinkUiUpdate
     from antares.craft.model.output.antares_output import AggregationEntry, Frequency
+    from antares.craft.model.output.gems_output import GemsTaxonomyViews, GemsTimeGranularity
     from antares.craft.model.output.output import Output, XpansionResult, XpansionSensitivityResult
     from antares.craft.model.renewable import (
         RenewableCluster,
@@ -68,6 +69,7 @@ if TYPE_CHECKING:
         ThermalClusterPropertiesUpdate,
     )
     from antares.craft.model.xpansion.xpansion_configuration import XpansionConfiguration, XpansionMatrix
+import polars as pl
 
 
 class BaseAreaService(ABC):
@@ -847,6 +849,20 @@ class BaseOutputService(ABC):
 
     @abstractmethod
     def get_raw_file_content(self, output_id: str, relative_path: Path) -> bytes:
+        pass
+
+    @abstractmethod
+    def get_filtered_view(
+        self,
+        output_id: str,
+        views_manifest: list["GemsTaxonomyViews"],
+        view_id: str,
+        time_granularity: "GemsTimeGranularity",
+        scenario: bool,
+        metric_locations: Optional[list[str]] = None,
+        metric_ids: Optional[list[str]] = None,
+        mc_years: Optional[list[int]] = None,
+    ) -> pl.LazyFrame:
         pass
 
 

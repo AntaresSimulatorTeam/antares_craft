@@ -768,3 +768,12 @@ class GemsViewMatrixNotFound(Exception):
 
     def __init__(self, message: str) -> None:
         super().__init__(message)
+
+
+class GemsViewFilteringError(Exception):
+    """
+    Exception raised when a user asked for a GEMs view with incoherent filtering criteria.
+    """
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)

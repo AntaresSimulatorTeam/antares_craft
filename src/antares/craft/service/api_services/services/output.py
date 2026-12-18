@@ -13,21 +13,26 @@ import io
 
 from io import StringIO
 from pathlib import Path
+from typing import Optional
 
 import pandas as pd
+import polars as pl
 
 from typing_extensions import override
 
+from antares.craft import GemsTimeGranularity
 from antares.craft.api_conf.api_conf import APIconf
 from antares.craft.api_conf.request_wrapper import RequestWrapper
 from antares.craft.exceptions.exceptions import (
     AggregateCreationError,
     APIError,
+    GemsViewFilteringError,
     OutputRawFileContentRetrievalError,
     TsNumbersOutputParsingError,
     XpansionOutputParsingError,
 )
 from antares.craft.model.output.antares_output import AggregationEntry, Frequency
+from antares.craft.model.output.gems_output import GemsTaxonomyViews
 from antares.craft.model.output.output import XpansionResult, XpansionSensitivityResult
 from antares.craft.service.base_services import BaseOutputService
 from antares.craft.service.output_matrix_parsing import read_output_matrix
@@ -195,3 +200,41 @@ class OutputApiService(BaseOutputService):
             return response.content
         except APIError as e:
             raise OutputRawFileContentRetrievalError(self.study_id, output_id, e.message)
+
+    @override
+    def get_filtered_view(
+        self,
+        output_id: str,
+        views_manifest: list[GemsTaxonomyViews],
+        view_id: str,
+        time_granularity: GemsTimeGranularity,
+        scenario: bool,
+        metric_locations: Optional[list[str]] = None,
+        metric_ids: Optional[list[str]] = None,
+        mc_years: Optional[list[int]] = None,
+    ) -> pl.LazyFrame:
+        url = f"{self._base_url}/studies/{self.study_id}/outputs/{output_id}/gems-views/{view_id}/export?timeGranularity={time_granularity.value}&scenario={scenario}"
+        if metric_locations:
+            metric_locations_param = ",".join(metric_locations)
+            url += f"&metric_locations={metric_locations_param}"
+        if metric_ids:
+            metric_ids_param = ",".join(metric_ids)
+            url += f"&metric_ids={metric_ids_param}"
+        if mc_years:
+            mc_years_param = ",".join(map(str, mc_years))
+            url += f"&mc_years={mc_years_param}"
+
+        try:
+            download_id = self._wrapper.get(url).json()
+            metadata_url = f"{self._base_url}/downloads/{download_id}/metadata?wait_for_availability=True"
+            # Wait for the task to end
+            self._wrapper.get(metadata_url)
+
+            # Returns the file once the download is over.
+            download_url = f"{self._base_url}/downloads/{download_id}"
+            response = self._wrapper.get(download_url)
+            return pl.scan_parquet(response.content)
+        except APIError as e:
+            raise GemsViewFilteringError(
+                f"Failed to get filtered view '{view_id}' for output '{output_id}': {e.message}"
+            )

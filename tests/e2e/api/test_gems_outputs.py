@@ -18,6 +18,7 @@ from antares.craft import APIconf, create_study_local, import_study_api, read_ou
 from antares.craft.model.output.gems_output import (
     GemsOutput,
 )
+from tests.common import check_get_filtered_view_method
 from tests.conftest import get_expected_gems_views, get_gems_output_path
 
 
@@ -48,23 +49,26 @@ def handle_gems_outputs_part(api_config: APIconf, tmp_path: Path) -> None:
     # Unarchived output
     gems_output, study_id = _import_study_with_output(api_config, tmp_path / "unarchived", archived_output=False)
     assert isinstance(gems_output, GemsOutput)
-    views = gems_output.get_views()
+    views = gems_output.get_views_manifest()
     assert len(views) == 2  # as the output is not archived we materialized it
     assert views == get_expected_gems_views()
 
     # Ensures reading the same study once again does not raise during materialization but still collect them.
     study = read_study_api(api_config, study_id)
     output = next(iter(study.get_outputs().values()))
-    views = output.as_gems_output().get_views()
+    views = output.as_gems_output().get_views_manifest()
     assert len(views) == 2
 
     # Same test for the `read_outputs_api` method
     outputs = read_outputs_api(api_config, study_id)
     output = next(iter(outputs.values()))
-    views = output.as_gems_output().get_views()
+    gems_output = output.as_gems_output()
+    views = gems_output.get_views_manifest()
     assert len(views) == 2
+
+    check_get_filtered_view_method(gems_output)
 
     # Archived output
     gems_output, _ = _import_study_with_output(api_config, tmp_path / "archived", archived_output=True)
     assert isinstance(gems_output, GemsOutput)
-    assert gems_output.get_views() == []  # as the output is archived we cannot materialize any views
+    assert gems_output.get_views_manifest() == []  # as the output is archived we cannot materialize any views
