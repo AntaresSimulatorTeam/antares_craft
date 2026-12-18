@@ -64,6 +64,14 @@ class GemsTaxonomyViews:
     view_ids: dict[str, GemsViewLocations]
 
 
+@dataclass(frozen=True)
+class GemsFilteredView:
+    data: pl.LazyFrame
+
+    def collect(self) -> pl.DataFrame:
+        return self.data.collect(engine="streaming")
+
+
 class GemsOutput(Output):
     """
     Output in the GEMS format, with view config and business views
@@ -99,7 +107,7 @@ class GemsOutput(Output):
         metric_locations: Optional[list[str]] = None,
         metric_ids: Optional[list[str]] = None,
         mc_years: Optional[list[int]] = None,
-    ) -> pl.LazyFrame:
+    ) -> GemsFilteredView:
         """
         Filter the asked view data based on the provided criteria.
         Args:
@@ -111,7 +119,7 @@ class GemsOutput(Output):
             mc_years: 1-based Monte Carlo years to keep, all if empty. Cannot be given with `scenario=True`.
 
         Returns:
-            A LazyFrame containing the filtered view data.
+            A dataclass containing a LazyFrame with methods to manipulate and collect the filtered view data.
             To access its actual data as a DataFrame, you need to call `.collect()` on the LazyFrame.
             You can also continue filtering or transforming the LazyFrame before collecting it.
 
@@ -123,7 +131,7 @@ class GemsOutput(Output):
             if mc_year < 1:
                 raise GemsViewFilteringError(message=f"Monte Carlo year '{mc_year}' is invalid. Must be 1-based.")
 
-        return self._output_service.get_filtered_view(
+        lf = self._output_service.get_filtered_view(
             output_id=self.name,
             views_manifest=self._views,
             view_id=view_id,
@@ -133,3 +141,4 @@ class GemsOutput(Output):
             metric_ids=metric_ids,
             mc_years=mc_years,
         )
+        return GemsFilteredView(data=lf)
