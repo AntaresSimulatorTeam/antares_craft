@@ -112,6 +112,10 @@ class GemsOutput(Output):
         if scenario and mc_years:
             raise GemsViewFilteringError(message="Monte Carlo years cannot be selected with scenario=True")
 
+        for mc_year in mc_years or []:
+            if mc_year < 1:
+                raise GemsViewFilteringError(message=f"Monte Carlo year '{mc_year}' is invalid. Must be 1-based.")
+
         return self._output_service.get_filtered_view(
             output_id=self.name,
             views_manifest=self._views,
