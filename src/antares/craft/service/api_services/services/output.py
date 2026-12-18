@@ -213,7 +213,7 @@ class OutputApiService(BaseOutputService):
         metric_ids: Optional[list[str]] = None,
         mc_years: Optional[list[int]] = None,
     ) -> pl.LazyFrame:
-        url = f"{self._base_url}/studies/{self.study_id}/outputs/{output_id}/gems-views/{view_id}/export?timeGranularity={time_granularity}&statistics={scenario}"
+        url = f"{self._base_url}/studies/{self.study_id}/outputs/{output_id}/gems-views/{view_id}/export?timeGranularity={time_granularity}&scenario={scenario}"
         if metric_locations:
             metric_locations_param = ",".join(metric_locations)
             url += f"&metric_locations={metric_locations_param}"
