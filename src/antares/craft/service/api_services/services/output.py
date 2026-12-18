@@ -212,7 +212,7 @@ class OutputApiService(BaseOutputService):
         metric_locations: Optional[list[str]] = None,
         metric_ids: Optional[list[str]] = None,
         mc_years: Optional[list[int]] = None,
-    ) -> pl.DataFrame:
+    ) -> pl.LazyFrame:
         url = f"{self._base_url}/studies/{self.study_id}/outputs/{output_id}/gems-views/{view_id}/export?timeGranularity={time_granularity}&statistics={scenario}"
         if metric_locations:
             metric_locations_param = ",".join(metric_locations)
@@ -233,7 +233,7 @@ class OutputApiService(BaseOutputService):
             # Returns the file once the download is over.
             download_url = f"{self._base_url}/downloads/{download_id}"
             response = self._wrapper.get(download_url)
-            return pl.read_parquet(response.content)
+            return pl.scan_parquet(response.content)
         except APIError as e:
             raise GemsViewFilteringError(
                 f"Failed to get filtered view '{view_id}' for output '{output_id}': {e.message}"

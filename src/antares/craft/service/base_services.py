@@ -862,7 +862,7 @@ class BaseOutputService(ABC):
         metric_locations: Optional[list[str]] = None,
         metric_ids: Optional[list[str]] = None,
         mc_years: Optional[list[int]] = None,
-    ) -> pl.DataFrame:
+    ) -> pl.LazyFrame:
         pass
 
 

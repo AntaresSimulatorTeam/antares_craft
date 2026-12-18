@@ -92,7 +92,7 @@ class GemsOutput(Output):
         metric_locations: Optional[list[str]] = None,
         metric_ids: Optional[list[str]] = None,
         mc_years: Optional[list[int]] = None,
-    ) -> pl.DataFrame:
+    ) -> pl.LazyFrame:
         """
         Filter the asked view data based on the provided criteria.
         Args:
@@ -104,10 +104,10 @@ class GemsOutput(Output):
             mc_years: 1-based Monte Carlo years to keep, all if empty. Cannot be given with `scenario=True`.
 
         Returns:
-            A DataFrame containing the filtered view data.
+            A LazyFrame containing the filtered view data.
+            To access its actual data as a DataFrame, you need to call `.collect()` on the LazyFrame.
+            You can also continue filtering or transforming the LazyFrame before collecting it.
 
-        Warning:
-            The dataframe can be really heavy in memory if you do not give any filtering criteria.
         """
         if scenario and mc_years:
             raise GemsViewFilteringError(message="Monte Carlo years cannot be selected with scenario=True")
