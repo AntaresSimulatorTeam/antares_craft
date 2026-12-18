@@ -129,7 +129,9 @@ class GemsFilteredView:
 
         df = self.data.filter(predicate).collect(engine="streaming")
 
-        # todo: filter on BK properties
+        if breakdown_properties:
+            # todo: filter on BK properties
+            print("todo")
 
         # todo:add a check to ensures it's a Series. If it's not raise saying it wasn't supposed to happen
 
