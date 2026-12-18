@@ -19,10 +19,12 @@ from unittest.mock import patch
 
 import polars as pl
 
+from polars import testing
+
 from antares.craft import GemsTimeGranularity, Study
 from antares.craft.exceptions.exceptions import GemsViewFilteringError
 from antares.craft.service.local_services.factory import read_study_local
-from tests.conftest import get_expected_gems_views, get_gems_output_path
+from tests.conftest import ASSETS_DIR, get_expected_gems_views, get_gems_output_path
 
 
 class TestGemsOutput:
@@ -95,6 +97,8 @@ class TestGemsOutput:
         assert isinstance(lf, pl.LazyFrame)
         df = lf.collect(engine="streaming")
         assert df.shape == (468, 7)
+        expected_file_path = ASSETS_DIR / "expected_view.parquet"
+        testing.assert_frame_equal(df, pl.read_parquet(expected_file_path))
 
         # Asking with a metric location filter
         lf = output.get_filtered_view("view_area", GemsTimeGranularity.YEAR, True, metric_locations=["area1_node"])

@@ -37,6 +37,8 @@ from antares.craft.model.output.output import (
     XpansionSensitivityResult,
 )
 
+ASSETS_DIR = Path(__file__).parent / "assets"
+
 
 @pytest.fixture
 def default_thematic_trimming_88() -> ThematicTrimmingParameters:
