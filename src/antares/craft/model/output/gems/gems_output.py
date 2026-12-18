@@ -30,6 +30,7 @@ from antares.craft.model.output.gems.utils import (
     SCENARIO_ID_COL,
     SCENARIO_STAT_COL,
     VIEW_DATE_COL,
+    parse_breakdown_properties,
     validate_get_single_column_arguments,
 )
 from antares.craft.model.output.output import Output
@@ -134,8 +135,12 @@ class GemsFilteredView:
         df = self.data.filter(predicate).collect(engine="streaming")
 
         if breakdown_properties:
-            # todo: filter on BK properties
-            print("todo")
+            df = df.filter(
+                pl.col(BREAKDOWN_PROPERTIES_COL).map_elements(
+                    lambda raw_props: parse_breakdown_properties(raw_props) == breakdown_properties,
+                    return_dtype=pl.Boolean,
+                )
+            )
 
         column_keys = [METRIC_ID_COL, BREAKDOWN_PROPERTIES_COL, SCENARIO_STAT_COL]
         columns = df.select(column_keys).unique().sort(BREAKDOWN_PROPERTIES_COL, METRIC_ID_COL)

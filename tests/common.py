@@ -63,3 +63,9 @@ def check_get_filtered_view_method(output: GemsOutput) -> None:
     column = filtered_view.get_single_column("area1_node", "LOLD", statistic=GemsViewStatistic.EXP)
     assert isinstance(column, pl.Series)
     assert column.to_list() == [671.5]
+
+    # With breakdown properties
+    column = filtered_view.get_single_column(
+        "area1_node", "DTG_BY_TECHNOLOGY", breakdown_properties={"technology": "gas"}, statistic=GemsViewStatistic.STD
+    )
+    assert column.to_list() == [9476.5]
