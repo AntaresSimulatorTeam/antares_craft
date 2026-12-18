@@ -69,3 +69,8 @@ def check_get_filtered_view_method(output: GemsOutput) -> None:
         "area1_node", "DTG_BY_TECHNOLOGY", breakdown_properties={"technology": "gas"}, statistic=GemsViewStatistic.STD
     )
     assert column.to_list() == [9476.5]
+
+    # On a view that has more than one row
+    filtered_view = output.get_filtered_view("view_area", GemsTimeGranularity.HOUR, False)
+    column = filtered_view.get_single_column("area3_node", "NODU", mc_year=1)
+    assert column.to_list() == [3.0, 1.0, 1.0]
