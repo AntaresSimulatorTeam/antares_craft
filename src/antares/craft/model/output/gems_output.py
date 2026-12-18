@@ -82,6 +82,13 @@ class GemsOutput(Output):
         raise OutputDowncastingError(self.name, self.__class__.__name__)
 
     def get_views_manifest(self) -> list[GemsTaxonomyViews]:
+        """
+        Get the manifest of all views available in this GEMS output.
+        Allows users to inspect what are the available views in this GEMS output and what are their content.
+
+        Returns:
+            A list of `GemsTaxonomyViews` representing the available views.
+        """
         return self._views
 
     def get_filtered_view(
