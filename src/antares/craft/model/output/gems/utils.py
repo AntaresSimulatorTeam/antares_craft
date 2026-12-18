@@ -9,10 +9,16 @@
 # SPDX-License-Identifier: MPL-2.0
 #
 # This file is part of the Antares project.
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from antares.craft.exceptions.exceptions import InvalidGemsFilteredViewRequest
-from antares.craft.model.output.gems.gems_output import GemsBreakdownProperties, GemsMetricLocation, GemsViewStatistic
+
+if TYPE_CHECKING:
+    from antares.craft.model.output.gems.gems_output import (
+        GemsBreakdownProperties,
+        GemsMetricLocation,
+        GemsViewStatistic,
+    )
 
 METRIC_ID_COL = "metric_id"
 METRIC_LOCATION_COL = "metric_location"
@@ -25,7 +31,7 @@ SCENARIO_STAT_COL = "scenario_stat"
 
 def _check_breakdown_properties_and_metric_id_coherence(
     metric_id: str,
-    existing_properties: list[GemsBreakdownProperties],
+    existing_properties: list["GemsBreakdownProperties"],
     breakdown_properties: dict[str, str] | None = None,
 ) -> None:
     if breakdown_properties and not existing_properties:
@@ -49,12 +55,12 @@ def _check_breakdown_properties_and_metric_id_coherence(
 
 
 def validate_get_single_column_arguments(
-    existing_metric_locations: list[GemsMetricLocation],
+    existing_metric_locations: list["GemsMetricLocation"],
     metric_location: str,
     metric_id: str,
     scenario: bool,
     breakdown_properties: Optional[dict[str, str]] = None,
-    statistic: Optional[GemsViewStatistic] = None,
+    statistic: Optional["GemsViewStatistic"] = None,
     mc_year: Optional[int] = None,
 ) -> None:
     if scenario and statistic is None:
