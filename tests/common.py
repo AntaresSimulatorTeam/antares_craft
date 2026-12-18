@@ -54,3 +54,11 @@ def check_get_filtered_view_method(output: GemsOutput) -> None:
     df = filtered_view.collect_as_dataframe()
     assert df.shape == (342, 7)
     assert df["scenario_id"].unique().to_list() == [0]  # 1-based
+
+    ##########################
+    # Tests concerning the `get_single_column` method
+    ##########################
+
+    filtered_view = output.get_filtered_view("view_area", GemsTimeGranularity.YEAR, True)
+    column = filtered_view.get_single_column("area1_node", "LOLD")
+    assert isinstance(column, pl.Series)
