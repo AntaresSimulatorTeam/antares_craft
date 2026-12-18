@@ -29,17 +29,17 @@ from antares.craft.model.output.gems.gems_output import (
     GemsTimeGranularity,
     GemsViewLocations,
 )
+from antares.craft.model.output.gems.utils import (
+    BREAKDOWN_PROPERTIES_COL,
+    METRIC_ID_COL,
+    METRIC_LOCATION_COL,
+    METRIC_VALUE_COL,
+    SCENARIO_ID_COL,
+    SCENARIO_STAT_COL,
+    VIEW_DATE_COL,
+)
 
 GEMS_VIEWS_DIR = "views"
-
-
-METRIC_ID_COL = "metric_id"
-METRIC_LOCATION_COL = "metric_location"
-BREAKDOWN_PROPERTIES_COL = "breakdown_properties"
-VIEW_DATE_COL = "view_date"
-SCENARIO_ID_COL = "scenario_id"
-METRIC_VALUE_COL = "metric_value"
-SCENARIO_STAT_COL = "scenario_stat"
 
 _VIEW_FILE_SCHEMA = pl.Schema(
     {

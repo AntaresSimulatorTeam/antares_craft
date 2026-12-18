@@ -21,7 +21,13 @@ from antares.craft.exceptions.exceptions import (
     GemsViewFilteringError,
     OutputDowncastingError,
 )
-from antares.craft.model.output.gems.utils import validate_get_single_column_arguments
+from antares.craft.model.output.gems.utils import (
+    METRIC_ID_COL,
+    METRIC_LOCATION_COL,
+    SCENARIO_ID_COL,
+    SCENARIO_STAT_COL,
+    validate_get_single_column_arguments,
+)
 from antares.craft.model.output.output import Output
 from antares.craft.service.base_services import BaseOutputService
 
@@ -81,6 +87,9 @@ class GemsFilteredView:
     _metric_locations: list[GemsMetricLocation]
     _scenario: bool
 
+    def collect_as_dataframe(self) -> pl.DataFrame:
+        return self.data.collect(engine="streaming")
+
     def get_single_column(
         self,
         metric_location: str,
@@ -111,7 +120,21 @@ class GemsFilteredView:
             mc_year=mc_year,
         )
 
-        # todo: now we know everything is fine so we can collect the data
+        predicate = pl.lit(True)
+        predicate &= pl.col(METRIC_LOCATION_COL) == metric_location
+        predicate &= pl.col(METRIC_ID_COL) == metric_id
+        if mc_year:
+            predicate &= pl.col(SCENARIO_ID_COL) == mc_year - 1
+        if statistic:
+            predicate &= pl.col(SCENARIO_STAT_COL) == statistic.value
+
+        df = self.data.filter(predicate).collect(engine="streaming")
+
+        # todo: filter on BK properties
+
+        # todo:add a check to ensures it's a Series. If it's not raise saying it wasn't supposed to happen
+
+        return df
 
 
 class GemsOutput(Output):

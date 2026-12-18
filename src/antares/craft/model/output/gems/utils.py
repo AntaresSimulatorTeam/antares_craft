@@ -14,6 +14,14 @@ from typing import Optional
 from antares.craft.exceptions.exceptions import InvalidGemsFilteredViewRequest
 from antares.craft.model.output.gems.gems_output import GemsBreakdownProperties, GemsMetricLocation, GemsViewStatistic
 
+METRIC_ID_COL = "metric_id"
+METRIC_LOCATION_COL = "metric_location"
+BREAKDOWN_PROPERTIES_COL = "breakdown_properties"
+VIEW_DATE_COL = "view_date"
+SCENARIO_ID_COL = "scenario_id"
+METRIC_VALUE_COL = "metric_value"
+SCENARIO_STAT_COL = "scenario_stat"
+
 
 def _check_breakdown_properties_and_metric_id_coherence(
     metric_id: str,
