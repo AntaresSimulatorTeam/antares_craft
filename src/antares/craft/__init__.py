@@ -42,7 +42,7 @@ from antares.craft.model.output.antares_output import (
     MCIndAreasDataType,
     MCIndLinksDataType,
 )
-from antares.craft.model.output.gems.gems_output import GemsOutput, GemsTimeGranularity
+from antares.craft.model.output.gems.gems_output import GemsOutput, GemsTimeGranularity, GemsViewStatistic
 from antares.craft.model.output.output import Output
 from antares.craft.model.renewable import (
     RenewableClusterGroup,
@@ -188,6 +188,7 @@ __all__ = [
     "AdditionalConstraintOperator",
     "XpansionSimulationMode",
     "GemsTimeGranularity",
+    "GemsViewStatistic",
     # Model classes
     "AdequacyPatchParametersUpdate",
     "AdvancedParametersUpdate",
