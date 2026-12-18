@@ -68,9 +68,6 @@ class GemsTaxonomyViews:
 class GemsFilteredView:
     data: pl.LazyFrame
 
-    def collect(self) -> pl.DataFrame:
-        return self.data.collect(engine="streaming")
-
 
 class GemsOutput(Output):
     """
