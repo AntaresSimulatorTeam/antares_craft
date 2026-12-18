@@ -19,6 +19,7 @@ from typing_extensions import override
 
 from antares.craft.exceptions.exceptions import (
     GemsViewFilteringError,
+    InvalidGemsFilteredViewRequest,
     OutputDowncastingError,
 )
 from antares.craft.model.output.gems.utils import (
@@ -133,9 +134,10 @@ class GemsFilteredView:
             # todo: filter on BK properties
             print("todo")
 
-        # todo:add a check to ensures it's a Series. If it's not raise saying it wasn't supposed to happen
-
-        return df
+        nb_cols = df.shape[1]
+        if nb_cols != 1:
+            raise InvalidGemsFilteredViewRequest(f"Expected a single column in the filtered view, but got {nb_cols}.")
+        return df[:, 0]
 
 
 class GemsOutput(Output):
