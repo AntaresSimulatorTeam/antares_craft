@@ -62,3 +62,4 @@ def check_get_filtered_view_method(output: GemsOutput) -> None:
     filtered_view = output.get_filtered_view("view_area", GemsTimeGranularity.YEAR, True)
     column = filtered_view.get_single_column("area1_node", "LOLD", statistic=GemsViewStatistic.EXP)
     assert isinstance(column, pl.Series)
+    assert column.to_list() == [671.5]

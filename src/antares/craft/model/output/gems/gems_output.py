@@ -23,10 +23,13 @@ from antares.craft.exceptions.exceptions import (
     OutputDowncastingError,
 )
 from antares.craft.model.output.gems.utils import (
+    BREAKDOWN_PROPERTIES_COL,
     METRIC_ID_COL,
     METRIC_LOCATION_COL,
+    METRIC_VALUE_COL,
     SCENARIO_ID_COL,
     SCENARIO_STAT_COL,
+    VIEW_DATE_COL,
     validate_get_single_column_arguments,
 )
 from antares.craft.model.output.output import Output
@@ -134,10 +137,19 @@ class GemsFilteredView:
             # todo: filter on BK properties
             print("todo")
 
-        nb_cols = df.shape[1]
+        column_keys = [METRIC_ID_COL, BREAKDOWN_PROPERTIES_COL, SCENARIO_STAT_COL]
+        columns = df.select(column_keys).unique().sort(BREAKDOWN_PROPERTIES_COL, METRIC_ID_COL)
+        matrix = (
+            df.join(columns.with_row_index("position"), on=column_keys, nulls_equal=True)
+            .pivot(on="position", index=VIEW_DATE_COL, values=METRIC_VALUE_COL)
+            .sort(VIEW_DATE_COL)
+            .select(str(i) for i in range(columns.height))
+        )
+
+        nb_cols = matrix.shape[1]
         if nb_cols != 1:
             raise InvalidGemsFilteredViewRequest(f"Expected a single column in the filtered view, but got {nb_cols}.")
-        return df[:, 0]
+        return matrix[:, 0]
 
 
 class GemsOutput(Output):
