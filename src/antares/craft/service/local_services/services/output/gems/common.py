@@ -26,7 +26,6 @@ import polars as pl
 from antares.craft.exceptions.exceptions import GemsViewFilteringError, GemsViewMatrixNotFound
 from antares.craft.model.output.gems_output import (
     GemsAggregationPattern,
-    GemsTaxonomyViews,
     GemsTimeGranularity,
     GemsViewLocations,
 )
@@ -118,13 +117,6 @@ def parse_breakdown_properties(content: str) -> dict[str, str]:
             raise ValueError(f"Invalid breakdown property, expected '(key, value)': ({pair})")
         result[key_value.group(1).strip()] = key_value.group(2).strip()
     return result
-
-
-def find_view(views: list[GemsTaxonomyViews], output_id: str, view_id: str) -> GemsViewLocations:
-    view = next((taxonomy.view_ids[view_id] for taxonomy in views if view_id in taxonomy.view_ids), None)
-    if view is None:
-        raise GemsViewFilteringError(f"View '{view_id}' not found in output '{output_id}'")
-    return view
 
 
 def find_pattern(

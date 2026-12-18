@@ -64,9 +64,27 @@ class GemsTaxonomyViews:
     view_ids: dict[str, GemsViewLocations]
 
 
+class GemsViewStatistic(Enum):
+    EXP = "exp"
+    STD = "std"
+    MIN = "min"
+    MAX = "max"
+
+
 @dataclass(frozen=True)
 class GemsFilteredView:
     data: pl.LazyFrame
+    _metric_locations: list[GemsMetricLocation]
+
+    def get_one_column(
+        self,
+        metric_location: str,
+        metric_id: str,
+        breakdown_properties: Optional[dict[str, str]] = None,
+        statistic: Optional[GemsViewStatistic] = None,
+        mc_year: Optional[int] = None,
+    ) -> pl.Series:
+        pass
 
 
 class GemsOutput(Output):
@@ -128,9 +146,13 @@ class GemsOutput(Output):
             if mc_year < 1:
                 raise GemsViewFilteringError(message=f"Monte Carlo year '{mc_year}' is invalid. Must be 1-based.")
 
+        view = next((taxonomy.view_ids[view_id] for taxonomy in self._views if view_id in taxonomy.view_ids), None)
+        if view is None:
+            raise GemsViewFilteringError(f"View '{view_id}' not found in output '{self.name}'")
+
         lf = self._output_service.get_filtered_view(
             output_id=self.name,
-            views_manifest=self._views,
+            view=view,
             view_id=view_id,
             time_granularity=time_granularity,
             scenario=scenario,
@@ -138,4 +160,4 @@ class GemsOutput(Output):
             metric_ids=metric_ids,
             mc_years=mc_years,
         )
-        return GemsFilteredView(data=lf)
+        return GemsFilteredView(data=lf, _metric_locations=view.metrics_location)

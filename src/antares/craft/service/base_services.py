@@ -48,7 +48,7 @@ if TYPE_CHECKING:
     from antares.craft.model.hydro import HydroAllocation, HydroPropertiesUpdate, InflowStructure, InflowStructureUpdate
     from antares.craft.model.link import Link, LinkProperties, LinkPropertiesUpdate, LinkUi, LinkUiUpdate
     from antares.craft.model.output.antares_output import AggregationEntry, Frequency
-    from antares.craft.model.output.gems_output import GemsTaxonomyViews, GemsTimeGranularity
+    from antares.craft.model.output.gems_output import GemsTimeGranularity, GemsViewLocations
     from antares.craft.model.output.output import Output, XpansionResult, XpansionSensitivityResult
     from antares.craft.model.renewable import (
         RenewableCluster,
@@ -855,7 +855,7 @@ class BaseOutputService(ABC):
     def get_filtered_view(
         self,
         output_id: str,
-        views_manifest: list["GemsTaxonomyViews"],
+        view: "GemsViewLocations",
         view_id: str,
         time_granularity: "GemsTimeGranularity",
         scenario: bool,
