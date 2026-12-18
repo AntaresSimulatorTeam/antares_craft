@@ -161,9 +161,6 @@ class TestGemsOutput:
         with pytest.raises(InvalidGemsFilteredViewRequest, match="Cannot provide both mc_year and statistic"):
             filtered_view.get_single_column("area1_node", "LOLD", mc_year=1, statistic=GemsViewStatistic.EXP)
 
-        # Forgetting statistic while scenario = True
-        # todo
-
         # Metric id existing but not for the given location
         with pytest.raises(
             InvalidGemsFilteredViewRequest, match="Metric ID 'STS_INJECTION' not found in metric location 'area1_node'."
@@ -202,4 +199,11 @@ class TestGemsOutput:
                 "area1_node", "DTG_BY_TECHNOLOGY", mc_year=1, breakdown_properties={"technology": "wrong_value"}
             )
 
-        # Forgetting some breakdown_properties
+        # Forgetting statistic while scenario = True
+        filtered_view = output.get_filtered_view("view_area", GemsTimeGranularity.YEAR, True)
+        with pytest.raises(InvalidGemsFilteredViewRequest, match="Statistic must be provided when scenario is True."):
+            filtered_view.get_single_column("area1_node", "LOLD")
+
+        # Asking for MC year while scenario = True
+        with pytest.raises(InvalidGemsFilteredViewRequest, match="Cannot provide both mc_year and statistic"):
+            filtered_view.get_single_column("area1_node", "LOLD", mc_year=1, statistic=GemsViewStatistic.EXP)
