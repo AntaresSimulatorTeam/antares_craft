@@ -99,7 +99,8 @@ class GemsFilteredView:
         mc_year: Optional[int] = None,
     ) -> pl.Series:
         """
-        TODO: Add docstring
+        Returns a polars Series representing one single column from the filtered GEMS view data.
+
         Args:
             metric_location: The ID of the metric location to retrieve.
             metric_id: The ID of the metric to retrieve.
