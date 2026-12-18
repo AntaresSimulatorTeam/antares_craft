@@ -121,9 +121,7 @@ class GemsFilteredView:
             mc_year=mc_year,
         )
 
-        predicate = pl.lit(True)
-        predicate &= pl.col(METRIC_LOCATION_COL) == metric_location
-        predicate &= pl.col(METRIC_ID_COL) == metric_id
+        predicate = (pl.col(METRIC_LOCATION_COL) == metric_location) & (pl.col(METRIC_ID_COL) == metric_id)
         if mc_year:
             predicate &= pl.col(SCENARIO_ID_COL) == mc_year - 1
         if statistic:
