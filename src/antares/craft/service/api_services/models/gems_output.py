@@ -11,7 +11,7 @@
 # This file is part of the Antares project.
 from typing import Any
 
-from antares.craft.model.output.gems_output import (
+from antares.craft.model.output.gems.gems_output import (
     GemsAggregationPattern,
     GemsBreakdownProperties,
     GemsMetricLocation,

@@ -32,7 +32,7 @@ from antares.craft.exceptions.exceptions import (
     XpansionOutputParsingError,
 )
 from antares.craft.model.output.antares_output import AggregationEntry, Frequency
-from antares.craft.model.output.gems_output import GemsViewLocations
+from antares.craft.model.output.gems.gems_output import GemsViewLocations
 from antares.craft.model.output.output import XpansionResult, XpansionSensitivityResult
 from antares.craft.service.base_services import BaseOutputService
 from antares.craft.service.output_matrix_parsing import read_output_matrix

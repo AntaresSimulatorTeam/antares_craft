@@ -21,7 +21,7 @@ from antares.craft.exceptions.exceptions import OutputDataRetrievalError, Output
 from antares.craft.model.output.output import Output
 
 if TYPE_CHECKING:
-    from antares.craft.model.output.gems_output import GemsOutput
+    from antares.craft.model.output.gems.gems_output import GemsOutput
 
 
 class MCIndAreasDataType(Enum):

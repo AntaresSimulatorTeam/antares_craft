@@ -30,7 +30,7 @@ from antares.craft.model.binding_constraint import (
     BindingConstraint,
 )
 from antares.craft.model.output.antares_output import AntaresOutput
-from antares.craft.model.output.gems_output import GemsOutput
+from antares.craft.model.output.gems.gems_output import GemsOutput
 from antares.craft.model.output.output import Output
 from antares.craft.model.thermal import LocalTSGenerationBehavior
 from antares.craft.service.base_services import BaseOutputService, BaseStudyService

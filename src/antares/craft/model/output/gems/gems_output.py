@@ -19,9 +19,9 @@ from typing_extensions import override
 
 from antares.craft.exceptions.exceptions import (
     GemsViewFilteringError,
-    InvalidGemsFilteredViewRequest,
     OutputDowncastingError,
 )
+from antares.craft.model.output.gems.utils import validate_get_single_column_arguments
 from antares.craft.model.output.output import Output
 from antares.craft.service.base_services import BaseOutputService
 
@@ -75,38 +75,13 @@ class GemsViewStatistic(Enum):
     MAX = "max"
 
 
-def _check_breakdown_properties_and_metric_id_coherence(
-    metric_id: str,
-    existing_properties: list[GemsBreakdownProperties],
-    breakdown_properties: dict[str, str] | None = None,
-) -> None:
-    if breakdown_properties and not existing_properties:
-        message = f"breakdown properties were given for metric '{metric_id}' but it does not have any"
-        raise InvalidGemsFilteredViewRequest(message)
-
-    if not breakdown_properties and existing_properties:
-        message = f"No breakdown properties were given for metric '{metric_id}' even if they are mandatory for it"
-        raise InvalidGemsFilteredViewRequest(message)
-
-    if breakdown_properties:
-        for key, value in breakdown_properties.items():
-            existing_prop = next((prop for prop in existing_properties if prop.key == key), None)
-            if not existing_prop:
-                raise InvalidGemsFilteredViewRequest(
-                    f"breakdown property '{key}' is not defined in the metric '{metric_id}'"
-                )
-            if value not in existing_prop.values:
-                message = f"breakdown property value '{value}' does not exist for key '{key}' and metric '{metric_id}'"
-                raise InvalidGemsFilteredViewRequest(message)
-
-
 @dataclass(frozen=True)
 class GemsFilteredView:
     data: pl.LazyFrame
     _metric_locations: list[GemsMetricLocation]
     _scenario: bool
 
-    def get_one_column(
+    def get_single_column(
         self,
         metric_location: str,
         metric_id: str,
@@ -126,25 +101,15 @@ class GemsFilteredView:
         Returns:
             A `pl.Series` containing the requested column data.
         """
-        if self._scenario and statistic is None:
-            raise InvalidGemsFilteredViewRequest("Statistic must be provided when scenario is True.")
-        if not self._scenario and mc_year is None:
-            raise InvalidGemsFilteredViewRequest("Monte Carlo year must be provided when scenario is False.")
-        if mc_year is not None:
-            if mc_year < 1:
-                raise InvalidGemsFilteredViewRequest(f"Monte Carlo year '{mc_year}' is invalid. Must be 1-based.")
-            if statistic is not None:
-                raise InvalidGemsFilteredViewRequest("Cannot provide both mc_year and statistic")
-
-        metric_loc = next((ml for ml in self._metric_locations if ml.id == metric_location), None)
-        if metric_loc is None:
-            raise InvalidGemsFilteredViewRequest(f"Metric location '{metric_location}' not found.")
-        if metric_id not in metric_loc.metric_ids:
-            raise InvalidGemsFilteredViewRequest(
-                f"Metric ID '{metric_id}' not found in metric location '{metric_location}'."
-            )
-        existing_bk_props = metric_loc.metric_ids[metric_id]
-        _check_breakdown_properties_and_metric_id_coherence(metric_id, existing_bk_props, breakdown_properties)
+        validate_get_single_column_arguments(
+            existing_metric_locations=self._metric_locations,
+            metric_location=metric_location,
+            metric_id=metric_id,
+            scenario=self._scenario,
+            breakdown_properties=breakdown_properties,
+            statistic=statistic,
+            mc_year=mc_year,
+        )
 
         # todo: now we know everything is fine so we can collect the data
 

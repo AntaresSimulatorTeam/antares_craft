@@ -37,7 +37,7 @@ from antares.craft.model.binding_constraint import (
     BindingConstraint,
 )
 from antares.craft.model.output.antares_output import AntaresOutput
-from antares.craft.model.output.gems_output import GemsOutput, GemsTaxonomyViews
+from antares.craft.model.output.gems.gems_output import GemsOutput, GemsTaxonomyViews
 from antares.craft.service.api_services.models.gems_output import parse_gems_taxonomy_views_api
 from antares.craft.service.api_services.models.scenario_builder import ScenarioBuilderAPI
 from antares.craft.service.api_services.utils import wait_task_completion
