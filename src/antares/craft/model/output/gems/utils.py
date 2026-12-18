@@ -53,6 +53,12 @@ def _check_breakdown_properties_and_metric_id_coherence(
                 message = f"breakdown property value '{value}' does not exist for key '{key}' and metric '{metric_id}'"
                 raise InvalidGemsFilteredViewRequest(message)
 
+        if len(breakdown_properties) != len(existing_properties):
+            message = (
+                f"Number of breakdown properties provided does not match the number required for metric '{metric_id}'"
+            )
+            raise InvalidGemsFilteredViewRequest(message)
+
 
 def validate_get_single_column_arguments(
     existing_metric_locations: list["GemsMetricLocation"],

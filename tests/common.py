@@ -13,7 +13,7 @@ import polars as pl
 
 from polars import testing
 
-from antares.craft import GemsOutput, GemsTimeGranularity
+from antares.craft import GemsOutput, GemsTimeGranularity, GemsViewStatistic
 from tests.conftest import ASSETS_DIR
 
 
@@ -60,5 +60,5 @@ def check_get_filtered_view_method(output: GemsOutput) -> None:
     ##########################
 
     filtered_view = output.get_filtered_view("view_area", GemsTimeGranularity.YEAR, True)
-    column = filtered_view.get_single_column("area1_node", "LOLD")
+    column = filtered_view.get_single_column("area1_node", "LOLD", statistic=GemsViewStatistic.EXP)
     assert isinstance(column, pl.Series)
