@@ -213,7 +213,7 @@ class OutputApiService(BaseOutputService):
         metric_ids: Optional[list[str]] = None,
         mc_years: Optional[list[int]] = None,
     ) -> pl.LazyFrame:
-        url = f"{self._base_url}/studies/{self.study_id}/outputs/{output_id}/gems-views/{view_id}/export?timeGranularity={time_granularity}&scenario={scenario}"
+        url = f"{self._base_url}/studies/{self.study_id}/outputs/{output_id}/gems-views/{view_id}/export?timeGranularity={time_granularity.value}&scenario={scenario}"
         if metric_locations:
             metric_locations_param = ",".join(metric_locations)
             url += f"&metric_locations={metric_locations_param}"
@@ -225,7 +225,7 @@ class OutputApiService(BaseOutputService):
             url += f"&mc_years={mc_years_param}"
 
         try:
-            download_id = self._wrapper.get(url)
+            download_id = self._wrapper.get(url).json()
             metadata_url = f"{self._base_url}/downloads/{download_id}/metadata?wait_for_availability=True"
             # Wait for the task to end
             self._wrapper.get(metadata_url)
